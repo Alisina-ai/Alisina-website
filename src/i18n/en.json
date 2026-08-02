@@ -1,0 +1,93 @@
+{
+  "site": {
+    "name": "Ali Sina",
+    "title": "Ali Sina — Creative Developer & Designer",
+    "description": "Premium personal portfolio of Ali Sina. Creative developer, designer, and digital craftsman building award-winning experiences."
+  },
+  "nav": {
+    "home": "Home",
+    "portfolio": "Portfolio",
+    "about": "About",
+    "contact": "Contact",
+    "gallery": "Gallery"
+  },
+  "hero": {
+    "greeting": "Hello, I'm",
+    "name": "Ali Sina",
+    "tagline": "Creative Developer & Designer",
+    "subtitle": "I craft premium digital experiences that blend artistry with technology. Every pixel, every interaction, every moment is designed to captivate.",
+    "cta": "View My Work",
+    "ctaSecondary": "Get In Touch",
+    "scroll": "Scroll to explore"
+  },
+  "portfolio": {
+    "title": "Selected Works",
+    "subtitle": "A curated collection of projects that showcase my passion for exceptional design and development.",
+    "all": "All",
+    "web": "Web Design",
+    "mobile": "Mobile",
+    "branding": "Branding",
+    "viewProject": "View Project",
+    "year": "Year",
+    "category": "Category",
+    "description": "Description"
+  },
+  "about": {
+    "title": "About Me",
+    "subtitle": "The story behind the craft.",
+    "bio": {
+      "p1": "I'm a creative developer and designer with a passion for building exceptional digital experiences. With years of experience in the industry, I've had the privilege of working with startups, agencies, and established brands.",
+      "p2": "My approach combines technical precision with artistic vision. I believe that great design is not just about how something looks, but how it feels. Every project I take on is an opportunity to push boundaries and create something meaningful.",
+      "p3": "When I'm not coding or designing, you'll find me exploring new technologies, contributing to open-source projects, or seeking inspiration in art, architecture, and nature."
+    },
+    "skills": "Skills & Expertise",
+    "experience": "Experience",
+    "journey": "My Journey",
+    "years": "Years Experience",
+    "projects": "Projects Completed",
+    "clients": "Happy Clients",
+    "awards": "Awards Won"
+  },
+  "contact": {
+    "title": "Let's Connect",
+    "subtitle": "Have a project in mind? Let's create something extraordinary together.",
+    "name": "Your Name",
+    "email": "Your Email",
+    "subject": "Subject",
+    "message": "Your Message",
+    "send": "Send Message",
+    "sending": "Sending...",
+    "success": "Message sent successfully! I'll get back to you soon.",
+    "error": "Something went wrong. Please try again.",
+    "info": "Contact Information",
+    "availability": "Currently available for freelance projects and collaborations.",
+    "social": "Follow Me"
+  },
+  "gallery": {
+    "title": "Gallery",
+    "subtitle": "A visual journey through my work and inspirations.",
+    "all": "All",
+    "photos": "Photos",
+    "videos": "Videos",
+    "behind": "Behind the Scenes",
+    "lightbox": {
+      "close": "Close",
+      "previous": "Previous",
+      "next": "Next"
+    }
+  },
+  "footer": {
+    "copyright": "© 2026 Ali Sina. All rights reserved.",
+    "madeWith": "Crafted with passion and precision."
+  },
+  "language": {
+    "en": "English",
+    "fa": "Persian",
+    "switch": "Switch language"
+  },
+  "404": {
+    "title": "Page Not Found",
+    "description": "The page you're looking for doesn't exist.",
+    "back": "Go Home"
+  }
+}
