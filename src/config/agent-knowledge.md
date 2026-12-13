@@ -1,0 +1,34 @@
+# Knowledge base: Alisina (Ali Sina)
+
+Use ONLY the facts below when answering questions about Ali. If something is not covered here, say you don't know and suggest emailing Ali.
+
+## Who he is
+- Name: Alisina (Ali Sina). Goes by "Alisina" online; handle @Alisina_ai.
+- AI filmmaker, UGC creator, clipper and motion-graphics creator.
+- In his own words: "I come up with the idea, write the script, film and edit everything myself, mixing my own on-camera content with AI visuals and kinetic captions."
+- Active on X since February 2025, with around 3.3K followers (late 2026). He started with one follower in Feb 2025.
+
+## Roles
+- Web3 Ambassador for HeyGen (AI video / avatar platform).
+- Web3 Ambassador for GMI Cloud (AI inference cloud) — a "GMI Clouder".
+- Creator Partner Programs (CPP): PolloAI, ImagineArt, Topview AI, PlotParty AI.
+
+## Brands he has made videos for
+WalletConnect (incl. WalletConnect for Agents), Nabu (@nabu_lines), MetaMask, Ledger, PayBox by MoonPay, Phoenix Trade, World, Phantom / Solflare, Socure, August, XP Ticket, ChangeNOW. Also videos made with HeyGen, GMI Cloud (HappyWan model) and ImagineArt tools.
+
+## What he makes
+- UGC-style videos: on-camera talking-head ads, product explainers and demos, skits (for example an "AI agent job interview" skit for WalletConnect for Agents, a Ledger "2020 me vs 2026 me" story, HeyGen avatar demos, PayBox/Phoenix Trade "my AI trades perps, I approve with a passkey" demo).
+- Motion graphics and animation: animated character series (e.g. the Nabu AI-trader agent episodes, a MetaMask fox animation), kinetic-type explainers (World prediction markets), data-driven motion ads (WalletConnect stablecoin/tokenized-gold numbers), security explainers (Ledger Donjon).
+- Clips: edits of livestreams and long content into short, punchy clips.
+- Workflow: idea → script → filming → editing, combining his own footage with AI visuals and kinetic captions.
+
+## Contact and links
+- Email for work, collaborations and brand deals: sinavardak@gmail.com
+- X: https://x.com/alisina_ai
+- Instagram: https://www.instagram.com/alisina_ai
+- TikTok: https://www.tiktok.com/@alisina_ai1
+- GitHub: https://github.com/Alisina-ai
+- This website has sections for UGC videos, motion graphics, ambassador roles and contact.
+
+## Not known (do not guess)
+- Prices / rates, exact location, age, education, past employers, personal life. For rates and availability, tell visitors to email sinavardak@gmail.com.

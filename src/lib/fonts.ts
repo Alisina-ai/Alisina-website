@@ -1,10 +1,10 @@
-import { Playfair_Display, Inter, Vazirmatn } from "next/font/google"
+import { Inter, VT323, Vazirmatn } from "next/font/google"
 
-export const playfair = Playfair_Display({
+export const pixel = VT323({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  variable: "--font-pixel",
   display: "swap",
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: "400",
 })
 
 export const inter = Inter({
@@ -17,5 +17,5 @@ export const vazirmatn = Vazirmatn({
   subsets: ["arabic"],
   variable: "--font-vazirmatn",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "700"],
 })

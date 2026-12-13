@@ -1,201 +1,193 @@
 @import "tailwindcss";
 
-/* Light mode (default) */
-:root {
-  --background: oklch(0.97 0.002 285);
-  --foreground: oklch(0.15 0.005 285);
-  --card: oklch(0.99 0.002 285);
-  --card-foreground: oklch(0.15 0.005 285);
-  --primary: oklch(0.55 0.15 55);
-  --primary-foreground: oklch(0.99 0.002 285);
-  --secondary: oklch(0.94 0.003 285);
-  --secondary-foreground: oklch(0.25 0.005 285);
-  --muted: oklch(0.94 0.003 285);
-  --muted-foreground: oklch(0.50 0.005 285);
-  --accent: oklch(0.94 0.003 285);
-  --accent-foreground: oklch(0.15 0.005 285);
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(0.99 0.002 285);
-  --border: oklch(0.90 0.003 285);
-  --input: oklch(0.90 0.003 285);
-  --ring: oklch(0.55 0.15 55);
-  --radius: 0.75rem;
-
-  --surface: oklch(0.99 0.002 285);
-  --surface-elevated: oklch(1.0 0 0);
-  --glow: oklch(0.55 0.15 55 / 0.12);
-  --glow-strong: oklch(0.55 0.15 55 / 0.25);
-}
-
-/* Dark mode */
-.dark {
-  --background: oklch(0.07 0.005 285);
-  --foreground: oklch(0.98 0.005 285);
-  --card: oklch(0.10 0.005 285);
-  --card-foreground: oklch(0.98 0.005 285);
-  --primary: oklch(0.72 0.12 65);
-  --primary-foreground: oklch(0.10 0.01 65);
-  --secondary: oklch(0.16 0.005 285);
-  --secondary-foreground: oklch(0.85 0.005 285);
-  --muted: oklch(0.16 0.005 285);
-  --muted-foreground: oklch(0.65 0.005 285);
-  --accent: oklch(0.16 0.005 285);
-  --accent-foreground: oklch(0.98 0.005 285);
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(0.98 0.005 285);
-  --border: oklch(0.20 0.005 285);
-  --input: oklch(0.20 0.005 285);
-  --ring: oklch(0.72 0.12 65);
-
-  --surface: oklch(0.10 0.005 285);
-  --surface-elevated: oklch(0.13 0.005 285);
-  --glow: oklch(0.72 0.12 65 / 0.15);
-  --glow-strong: oklch(0.72 0.12 65 / 0.3);
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-surface: var(--surface);
-  --color-surface-elevated: var(--surface-elevated);
-  --color-glow: var(--glow);
-  --color-glow-strong: var(--glow-strong);
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-playfair);
-  --font-persian: var(--font-vazirmatn);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-inter), var(--font-vazirmatn), system-ui, sans-serif;
+  --color-ink: #0b0a14;
+  --color-desk: #1a1640;
+  --color-win: #dcd6c8;
+  --color-win-dark: #8a8374;
+  --color-win-darker: #2a2620;
+  --color-accent: #ff6a3d;
+  --color-chip: #39d0ff;
+  --color-violet: #6b3bd1;
 }
 
-* {
-  border-color: var(--border);
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  color: #e8e4ff;
 }
 
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
+[dir="rtl"] body,
+[dir="rtl"] .os-root {
+  font-family: var(--font-vazirmatn), system-ui, sans-serif;
 }
 
-/* Theme transition */
-html.dark {
-  color-scheme: dark;
+.font-pixel {
+  font-family: var(--font-pixel), ui-monospace, monospace;
+  letter-spacing: 0.02em;
 }
 
-/* Selection styling */
-::selection {
-  background: oklch(0.72 0.12 65 / 0.3);
-  color: var(--foreground);
+/* ---------- Retro window chrome ---------- */
+.bevel-out {
+  background: var(--color-win);
+  box-shadow:
+    inset -1px -1px 0 var(--color-win-darker),
+    inset 1px 1px 0 #fffdf6,
+    inset -2px -2px 0 var(--color-win-dark),
+    inset 2px 2px 0 #efeadd;
 }
 
-.dark ::selection {
-  background: oklch(0.72 0.12 65 / 0.3);
-  color: var(--foreground);
+.bevel-in {
+  background: #fffdf8;
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-dark),
+    inset -1px -1px 0 #fffdf6,
+    inset 2px 2px 0 var(--color-win-darker),
+    inset -2px -2px 0 #efeadd;
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
+.win-btn {
+  background: var(--color-win);
+  color: #15121f;
+  font-family: var(--font-pixel);
+  font-size: 1.15rem;
+  line-height: 1;
+  box-shadow:
+    inset -1px -1px 0 var(--color-win-darker),
+    inset 1px 1px 0 #fffdf6,
+    inset -2px -2px 0 var(--color-win-dark),
+    inset 2px 2px 0 #efeadd;
+  cursor: pointer;
+}
+.win-btn:active,
+.win-btn[data-pressed="true"] {
+  box-shadow:
+    inset 1px 1px 0 var(--color-win-darker),
+    inset -1px -1px 0 #fffdf6,
+    inset 2px 2px 0 var(--color-win-dark);
+}
+.win-btn:focus-visible {
+  outline: 1px dotted #15121f;
+  outline-offset: -5px;
 }
 
-::-webkit-scrollbar-track {
-  background: var(--background);
+.win-btn-accent {
+  background: var(--color-accent);
+  color: #1a0d07;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
+.titlebar {
+  background: linear-gradient(90deg, #241e6b 0%, #6b3bd1 62%, #ff6a3d 100%);
+  color: #fff;
+}
+.titlebar[data-active="false"] {
+  background: linear-gradient(90deg, #6f6a7e, #a19bb0);
+  color: #e6e2ee;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--muted-foreground);
+.desktop-bg {
+  background:
+    radial-gradient(1200px 700px at 78% 18%, rgba(255, 106, 61, 0.22), transparent 60%),
+    radial-gradient(900px 600px at 10% 90%, rgba(57, 208, 255, 0.16), transparent 60%),
+    linear-gradient(160deg, #221b5a 0%, #15123a 55%, #0d0b24 100%);
+}
+.desktop-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
-/* RTL Support */
-[dir="rtl"] {
-  direction: rtl;
-  text-align: right;
-}
-
-[dir="rtl"] .flip-rtl {
-  transform: scaleX(-1);
-}
-
-/* Glassmorphism utility */
-.glass {
-  background: oklch(0.10 0.005 285 / 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid oklch(0.20 0.005 285 / 0.5);
-}
-
-.dark .glass {
-  background: oklch(0.10 0.005 285 / 0.8);
-  border-color: oklch(0.20 0.005 285 / 0.5);
-}
-
-:not(.dark) .glass {
-  background: oklch(0.99 0.002 285 / 0.8);
-  border-color: oklch(0.90 0.003 285 / 0.5);
-}
-
-/* Glow effect */
-.glow {
-  box-shadow: 0 0 20px var(--glow), 0 0 60px var(--glow);
-}
-
-.glow-strong {
-  box-shadow: 0 0 30px var(--glow-strong), 0 0 80px var(--glow-strong);
-}
-
-/* Text gradient */
-.text-gradient {
-  background: linear-gradient(135deg, var(--primary), oklch(0.65 0.15 85));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Noise texture overlay */
-.noise::before {
-  content: "";
+/* CRT glass on top of the OS when it sits inside the 3D monitor */
+.crt-overlay {
+  pointer-events: none;
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+  z-index: 60;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0px, rgba(0, 0, 0, 0.16) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.45) 100%);
+  mix-blend-mode: multiply;
+}
+.crt-glow {
   pointer-events: none;
-  z-index: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 61;
+  box-shadow: inset 0 0 60px rgba(57, 208, 255, 0.12), inset 0 0 6px rgba(255, 255, 255, 0.15);
+  border-radius: inherit;
 }
 
-/* Reduced motion */
+.os-scroll::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+.os-scroll::-webkit-scrollbar-track {
+  background: repeating-conic-gradient(#dcd6c8 0% 25%, #fffdf6 0% 50%) 50% / 2px 2px;
+}
+.os-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-win);
+  box-shadow:
+    inset -1px -1px 0 var(--color-win-darker),
+    inset 1px 1px 0 #fffdf6,
+    inset -2px -2px 0 var(--color-win-dark);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.blink {
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.bob {
+  animation: bob 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .blink,
+  .bob {
+    animation: none;
+  }
+}
+
+@keyframes winIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes osIn {
+  0% {
+    opacity: 0;
+    filter: brightness(3) saturate(0);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    filter: none;
   }
 }

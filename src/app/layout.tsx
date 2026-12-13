@@ -1,74 +1,39 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Providers } from "@/components/Providers"
-import { Navbar } from "@/components/layout/Navbar"
-import { Footer } from "@/components/layout/Footer"
-import { playfair, inter, vazirmatn } from "@/lib/fonts"
+import { pixel, inter, vazirmatn } from "@/lib/fonts"
 import "./globals.css"
 
+const title = "Alisina — AI filmmaker, UGC creator & motion graphics"
+const description =
+  "Portfolio of Alisina (Ali Sina): AI filmmaker, UGC creator, clipper and motion-graphics creator. Web3 Ambassador for HeyGen and GMI Cloud."
+
 export const metadata: Metadata = {
-  title: {
-    default: "Ali Sina — Creative Developer & Designer",
-    template: "%s | Ali Sina",
-  },
-  description:
-    "Premium personal portfolio of Ali Sina. Creative developer, designer, and digital craftsman building award-winning experiences.",
-  keywords: [
-    "Ali Sina",
-    "creative developer",
-    "designer",
-    "portfolio",
-    "web development",
-    "UI/UX",
-    "frontend",
-  ],
+  metadataBase: new URL("https://alisina-website.vercel.app"),
+  title: { default: title, template: "%s | Alisina" },
+  description,
+  keywords: ["Alisina", "Ali Sina", "AI filmmaker", "UGC creator", "motion graphics", "HeyGen ambassador", "GMI Cloud", "Web3 video"],
   authors: [{ name: "Ali Sina" }],
   creator: "Ali Sina",
   openGraph: {
     type: "website",
     locale: "en_US",
     alternateLocale: "fa_IR",
-    siteName: "Ali Sina",
-    title: "Ali Sina — Creative Developer & Designer",
-    description:
-      "Premium personal portfolio of Ali Sina. Creative developer, designer, and digital craftsman building award-winning experiences.",
+    siteName: "Alisina",
+    title,
+    description,
+    images: ["/images/alisina-banner.jpg"],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Ali Sina — Creative Developer & Designer",
-    description:
-      "Premium personal portfolio of Ali Sina. Creative developer, designer, and digital craftsman building award-winning experiences.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  twitter: { card: "summary_large_image", title, description, creator: "@Alisina_ai", images: ["/images/alisina-banner.jpg"] },
+  robots: { index: true, follow: true },
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export const viewport: Viewport = { themeColor: "#0b0a14" }
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      dir="ltr"
-      suppressHydrationWarning
-      className={`${playfair.variable} ${inter.variable} ${vazirmatn.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-        <Providers>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </Providers>
+    <html lang="en" dir="ltr" className={`${pixel.variable} ${inter.variable} ${vazirmatn.variable} h-full antialiased`}>
+      <body className="h-full overflow-hidden bg-[#0b0a14]">
+        <Providers>{children}</Providers>
       </body>
     </html>
   )
