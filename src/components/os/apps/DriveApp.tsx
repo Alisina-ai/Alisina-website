@@ -21,12 +21,16 @@ export default function DriveApp() {
         { key: "time", label: t.games.time },
         { key: "reels", label: t.games.reels },
       ]}
-      art={<div className="font-pixel text-6xl leading-none" aria-hidden>🚗</div>}
+      credits={t.games.credits}
       touchControls={(press) => (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-3" dir="ltr">
           <div className="pointer-events-auto flex gap-2">
             <Pad label="◀" onDown={() => press("left", true)} onUp={() => press("left", false)} />
             <Pad label="▶" onDown={() => press("right", true)} onUp={() => press("right", false)} />
+          </div>
+          <div className="pointer-events-auto flex flex-col items-center gap-2">
+            <Pad label="📯" onDown={() => press("honk", true)} onUp={() => press("honk", false)} />
+            <Pad label="↺" onDown={() => press("reset", true)} onUp={() => press("reset", false)} />
           </div>
           <div className="pointer-events-auto flex gap-2">
             <Pad label="▼" onDown={() => press("down", true)} onUp={() => press("down", false)} />

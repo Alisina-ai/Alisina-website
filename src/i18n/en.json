@@ -96,16 +96,22 @@
     "coins": "Coins",
     "gameOver": "Game over",
     "driveTitle": "ALI DRIVE",
-    "driveTag": "Cruise Ali's island, read the partner billboards and collect every film reel.",
-    "driveKeys": "Drive: WASD / arrows · Reset: R · Pause: Esc",
+    "driveTag": "Cruise Ali's island, knock over the letters, read the partner billboards and collect all 10 film reels.",
+    "driveKeys": "Drive: WASD / arrows · Drift: Space · Honk: H · Reset: R · Pause: Esc",
     "driveTouch": "Use the on-screen pedals and steering",
     "reels": "Reels",
     "time": "Time",
     "allFound": "All reels found!",
     "runTitle": "ALI RUN",
-    "runTag": "Dodge the obstacles, grab the coins, beat your best.",
+    "runTag": "Run the sunset avenue: dodge cars and barriers, grab coins and power-ups, beat your best.",
     "runKeys": "Lanes: ← → / A D · Jump: ↑ / W / Space · Slide: ↓ / S · Pause: Esc",
     "runTouch": "Swipe left/right to switch lanes, up to jump, down to slide",
-    "newBest": "New best!"
+    "newBest": "New best!",
+    "credits": "3D models: Kenney (CC0) · Quaternius (CC0) · Sky light: Poly Haven (CC0) · Physics: Rapier",
+    "honk": "Honk",
+    "reset": "Reset",
+    "magnet": "Coin magnet!",
+    "shield": "Shield on!",
+    "shieldSaved": "Shield saved you!"
   }
 }

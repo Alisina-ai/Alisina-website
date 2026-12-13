@@ -13,6 +13,11 @@ export interface GameResult {
 export interface GameHooks {
   onHud: (hud: Record<string, string>) => void
   onOver: (result: GameResult) => void
+  /** Asset download progress, 0..1. */
+  onProgress: (p: number) => void
+  /** Assets are in and the world is built; Play can start. */
+  onReady: () => void
+  onError: (message: string) => void
 }
 
 export interface GameEngine {
@@ -36,10 +41,12 @@ interface Props {
   /** On-screen controls, shown on touch devices while playing. */
   touchControls?: (press: (control: string, down: boolean) => void) => ReactNode
   hudOrder: { key: string; label: string }[]
+  /** Asset credits, shown small on the title card. */
+  credits?: string
 }
 
 /** Shared retro frame for the AlisinaOS games: title card, HUD, pause, game over, fullscreen. */
-export default function GameShell({ create, title, tagline, keysHelp, touchHelp, art, touchControls, hudOrder }: Props) {
+export default function GameShell({ create, title, tagline, keysHelp, touchHelp, art, touchControls, hudOrder, credits }: Props) {
   const { t, dir } = useI18n()
   const rootRef = useRef<HTMLDivElement>(null)
   const mountRef = useRef<HTMLDivElement>(null)
@@ -51,6 +58,10 @@ export default function GameShell({ create, title, tagline, keysHelp, touchHelp,
   const [isFull, setIsFull] = useState(false)
   const [pseudoFull, setPseudoFull] = useState(false)
   const [touch, setTouch] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [ready, setReady] = useState(false)
+  const readyRef = useRef(false)
+  const [error, setError] = useState<string | null>(null)
 
   const go = useCallback((p: Phase) => {
     phaseRef.current = p
@@ -60,12 +71,19 @@ export default function GameShell({ create, title, tagline, keysHelp, touchHelp,
   useEffect(() => {
     const mount = mountRef.current
     if (!mount) return
+    readyRef.current = false
     const e = create(mount, {
       onHud: (h) => setHud(h),
       onOver: (r) => {
         setResult(r)
         go("over")
       },
+      onProgress: (p) => setProgress(p),
+      onReady: () => {
+        readyRef.current = true
+        setReady(true)
+      },
+      onError: (m) => setError(m),
     })
     engine.current = e
     // A new engine (e.g. after a language switch) always starts on its title card.
@@ -86,6 +104,7 @@ export default function GameShell({ create, title, tagline, keysHelp, touchHelp,
   }, [])
 
   const play = useCallback(() => {
+    if (!readyRef.current) return
     setResult(null)
     engine.current?.start()
     go("playing")
@@ -169,7 +188,7 @@ export default function GameShell({ create, title, tagline, keysHelp, touchHelp,
       <div ref={mountRef} className="absolute inset-0" />
 
       {/* HUD */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start gap-2 p-2">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-2 p-2">
         {phase !== "title" &&
           hudOrder.map(({ key, label }) =>
             hud[key] !== undefined ? (
@@ -203,16 +222,30 @@ export default function GameShell({ create, title, tagline, keysHelp, touchHelp,
 
       {/* Title card */}
       {phase === "title" && (
-        <Overlay>
+        <Overlay clear>
           {art}
           <div className="font-pixel text-5xl leading-none text-white" style={{ textShadow: "3px 3px 0 #ff6a3d" }} dir="ltr">
             {title}
           </div>
           <p className="max-w-[420px] text-sm text-white/85">{tagline}</p>
-          <button className="win-btn win-btn-accent px-6 py-2 text-lg text-[#15121f]" onClick={play}>
-            ▶ {t.games.play}
-          </button>
+          {ready ? (
+            <button className="win-btn win-btn-accent px-6 py-2 text-lg text-[#15121f]" onClick={play}>
+              ▶ {t.games.play}
+            </button>
+          ) : error ? (
+            <p className="max-w-[420px] text-sm text-[#ffcf3d]">{error}</p>
+          ) : (
+            <div className="w-[min(320px,80%)]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label={t.games.loading}>
+              <div className="mb-1 font-pixel text-lg text-white/80">
+                {t.games.loading} <span dir="ltr">{Math.round(progress * 100)}%</span>
+              </div>
+              <div className="h-3 border-2 border-[#15121f] bg-[#fffdf6]/20">
+                <div className="h-full bg-gradient-to-r from-[#ff6a3d] to-[#ffcf3d] transition-[width] duration-200" style={{ width: `${Math.max(4, progress * 100)}%` }} />
+              </div>
+            </div>
+          )}
           <p className="max-w-[460px] font-pixel text-lg leading-tight text-[#39d0ff]">{touch ? touchHelp : keysHelp}</p>
+          {credits && <p className="max-w-[520px] text-[10px] leading-snug text-white/55" dir="ltr">{credits}</p>}
         </Overlay>
       )}
 
@@ -250,9 +283,11 @@ export default function GameShell({ create, title, tagline, keysHelp, touchHelp,
   )
 }
 
-function Overlay({ children }: { children: ReactNode }) {
+function Overlay({ children, clear }: { children: ReactNode; clear?: boolean }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#0d0b24]/70 p-4 text-center backdrop-blur-[1px]">
+    <div
+      className={`absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center ${clear ? "bg-gradient-to-b from-[#0d0b24]/0 via-[#0d0b24]/30 to-[#0d0b24]/65" : "bg-[#0d0b24]/70 backdrop-blur-[1px]"}`}
+    >
       {children}
     </div>
   )

@@ -1,0 +1,24 @@
+AlisinaOS games — third-party assets
+=====================================
+
+All game code is original. The 3D models and lighting below are used under
+their creators' licences (all CC0 1.0 / public domain, credit given anyway).
+
+Ali Drive (public/games/drive/)
+- world.glb — selected models from Kenney "Car Kit", "Racing Kit", "Nature Kit"
+  and "Platformer Kit" by Kenney (www.kenney.nl), CC0 1.0. Merged into one file,
+  meshopt-compressed, textures converted to WebP.
+- sky.hdr — "Kloofendal 48d Partly Cloudy (Pure Sky)" 1k HDRI from Poly Haven
+  (polyhaven.com), CC0 1.0. Used only as environment lighting.
+- letters.json — glyph subset of Droid Sans Bold (three.js examples), Apache 2.0.
+
+Ali Run (public/games/run/)
+- runner.glb — "Casual_Male" from the "Ultimate Animated Character Pack" by
+  Quaternius (quaternius.com), CC0 1.0. Animations: Idle, Run, Jump, Roll, Death.
+  Meshopt-compressed; outfit recoloured at runtime.
+- world.glb — selected models from Kenney "City Kit (Commercial)", "City Kit
+  (Roads)", "Car Kit", "Platformer Kit", "Nature Kit" and "Racing Kit", CC0 1.0.
+- sunset.hdr — "Venice Sunset" 1k HDRI from Poly Haven, CC0 1.0.
+
+Libraries: three.js (MIT), Rapier physics @dimforge/rapier3d-compat (Apache 2.0),
+postprocessing (Zlib), n8ao (ISC).

@@ -46,6 +46,9 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
 
   const compact = size.w > 0 && (size.w < 720 || size.h < 460)
   const deskH = Math.max(0, size.h - TASKBAR_H)
+  /** Desktop icons fill rows left to right (right to left in RTL), at most 7 per row; narrow screens get fewer columns, same order. */
+  const MAX_ICON_COLS = 7
+  const iconCols = Math.max(1, Math.min(MAX_ICON_COLS, APP_ORDER.length, Math.floor((size.w - 16) / (compact ? 84 : 96)) || MAX_ICON_COLS))
 
   useLayoutEffect(() => {
     const el = rootRef.current
@@ -59,11 +62,13 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
     (id: AppId, offsetIndex: number): Pick<WinState, "x" | "y" | "w" | "h"> => {
       const w = Math.min(APP_SIZE[id].w, size.w - 24)
       const h = Math.min(APP_SIZE[id].h, deskH - 24)
-      const baseX = Math.max(12, Math.min(size.w - w - 12, (compact ? 12 : 250) + offsetIndex * 28))
-      const baseY = Math.max(12, Math.min(deskH - h - 12, 18 + offsetIndex * 24))
+      // Windows open centred, below the rows of desktop icons when there is room.
+      const iconsBottom = compact ? 12 : 12 + Math.ceil(APP_ORDER.length / iconCols) * (deskH < 640 ? 78 : 84)
+      const baseX = Math.max(12, Math.min(size.w - w - 12, (compact ? 12 : Math.round((size.w - w) / 2)) + offsetIndex * 28))
+      const baseY = Math.max(12, Math.min(deskH - h - 12, iconsBottom + offsetIndex * 24))
       return { x: dir === "rtl" ? size.w - w - baseX : baseX, y: baseY, w, h }
     },
-    [size.w, deskH, dir, compact],
+    [size.w, deskH, dir, compact, iconCols],
   )
 
   const open = useCallback(
@@ -148,14 +153,14 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
       {/* Desktop icons */}
       <nav
         aria-label="Desktop"
-        className={`absolute start-0 top-0 z-[1] p-2 ${compact ? "grid w-full grid-cols-3 gap-1 sm:grid-cols-5" : "flex flex-col flex-wrap content-start gap-x-1 gap-y-0.5"}`}
-        style={compact ? undefined : { height: deskH }}
+        className={`absolute start-0 top-0 z-[1] grid p-2 ${compact ? "w-full gap-1" : "gap-x-1 gap-y-1"}`}
+        style={{ gridTemplateColumns: `repeat(${iconCols}, ${compact ? "minmax(0, 1fr)" : "92px"})` }}
       >
         {APP_ORDER.map((id) => (
-          <div key={id} className="relative">
+          <div key={id} className="relative flex w-full justify-center">
             <button
               onClick={() => open(id)}
-              className="group flex w-[92px] flex-col items-center gap-1 rounded-none p-1.5 text-center focus:outline-none"
+              className={`group flex ${compact ? "w-full max-w-[92px]" : "w-[92px]"} flex-col items-center gap-1 rounded-none p-1.5 text-center focus:outline-none`}
             >
               <span className="drop-shadow-[2px_2px_0_rgba(0,0,0,.45)]">
                 <AppIcon id={id} size={compact ? 34 : deskH < 640 ? 34 : 40} />
@@ -169,9 +174,9 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
       </nav>
 
       {hintVisible && !compact && (
-        <div className="bob pointer-events-none absolute start-[100px] top-[22px] z-[5000] whitespace-nowrap">
+        <div className="bob pointer-events-none absolute start-[18px] z-[5000] whitespace-nowrap" style={{ top: 14 + Math.ceil(APP_ORDER.length / iconCols) * (deskH < 640 ? 78 : 84) }}>
           <span className="relative block border-2 border-[#15121f] bg-[#ffcf3d] px-2 py-1 font-pixel text-xl text-[#15121f] shadow-[3px_3px_0_#15121f]">
-            {dir === "rtl" ? "→" : "←"} {t.os.startHere}
+            ↑ {t.os.startHere}
           </span>
         </div>
       )}
