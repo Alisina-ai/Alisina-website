@@ -122,14 +122,15 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
       for (let x = 0; x < W; x += 32) g.strokeRect(x, 0, 0.5, H)
       for (let y = 0; y < H; y += 32) g.strokeRect(0, y, W, 0.5)
       // desktop icons
-      const colors = ["#fffdf6", "#ffcf3d", "#ff6a3d", "#241e6b", "#39d0ff", "#fffdf6"]
+      const colors = ["#fffdf6", "#ffcf3d", "#ff6a3d", "#241e6b", "#ffcf3d", "#ff6a3d", "#241e6b", "#39d0ff", "#fffdf6"]
       colors.forEach((c, i) => {
+        const y = 22 + i * 74
         g.fillStyle = "#15121f"
-        g.fillRect(34, 26 + i * 82, 48, 44)
+        g.fillRect(36, y, 44, 40)
         g.fillStyle = c
-        g.fillRect(37, 29 + i * 82, 42, 38)
+        g.fillRect(39, y + 3, 38, 34)
         g.fillStyle = "rgba(255,255,255,0.85)"
-        g.fillRect(26, 76 + i * 82, 64, 7)
+        g.fillRect(28, y + 47, 60, 7)
       })
       // brand
       if (avatarImg.complete && avatarImg.naturalWidth) g.drawImage(avatarImg, W - 230, H - 330, 150, 150)

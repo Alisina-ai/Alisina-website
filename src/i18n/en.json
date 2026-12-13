@@ -1,5 +1,8 @@
 {
-  "meta": { "lang": "English", "switch": "فارسی" },
+  "meta": {
+    "lang": "English",
+    "switch": "فارسی"
+  },
   "landing": {
     "title": "ALISINA",
     "subtitle": "AI filmmaker · UGC creator · motion graphics",
@@ -24,6 +27,9 @@
     "partners": "Ambassador & Partners",
     "ugc": "UGC Videos",
     "motion": "Motion Graphics",
+    "clips": "Clips",
+    "drive": "Ali Drive",
+    "run": "Ali Run",
     "chat": "Chat with Ali's Agent",
     "contact": "Contact & Socials"
   },
@@ -48,7 +54,8 @@
     "motionIntro": "Animated characters, kinetic type and data-driven brand films. Click any tile to play.",
     "viewOnX": "View post on X",
     "back": "All videos",
-    "count": "videos"
+    "count": "videos",
+    "clipsIntro": "Livestream moments cut into short, punchy clips. Click any tile to play."
   },
   "chat": {
     "intro": "Hi! I'm Ali's AI agent. Ask me anything about his work, partnerships or how to collaborate.",
@@ -71,5 +78,34 @@
     "copied": "Copied!",
     "socials": "Find me on"
   },
-  "404": { "title": "File not found", "description": "This page doesn't exist on Alisina OS.", "back": "Back home" }
+  "404": {
+    "title": "File not found",
+    "description": "This page doesn't exist on Alisina OS.",
+    "back": "Back home"
+  },
+  "games": {
+    "play": "Play",
+    "playAgain": "Play again",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "loading": "Loading game…",
+    "paused": "Paused",
+    "resume": "Resume",
+    "score": "Score",
+    "best": "Best",
+    "coins": "Coins",
+    "gameOver": "Game over",
+    "driveTitle": "ALI DRIVE",
+    "driveTag": "Cruise Ali's island, read the partner billboards and collect every film reel.",
+    "driveKeys": "Drive: WASD / arrows · Reset: R · Pause: Esc",
+    "driveTouch": "Use the on-screen pedals and steering",
+    "reels": "Reels",
+    "time": "Time",
+    "allFound": "All reels found!",
+    "runTitle": "ALI RUN",
+    "runTag": "Dodge the obstacles, grab the coins, beat your best.",
+    "runKeys": "Lanes: ← → / A D · Jump: ↑ / W / Space · Slide: ↓ / S · Pause: Esc",
+    "runTouch": "Swipe left/right to switch lanes, up to jump, down to slide",
+    "newBest": "New best!"
+  }
 }

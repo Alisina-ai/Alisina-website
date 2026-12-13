@@ -2,11 +2,11 @@
 
 import { useState } from "react"
 import { useI18n } from "@/i18n/context"
-import { posterSrc, videoSrc, ugcVideos, motionVideos, type VideoCategory } from "@/config/videos"
+import { posterSrc, videoSrc, ugcVideos, motionVideos, clipVideos, type VideoCategory } from "@/config/videos"
 
 export function VideoApp({ category }: { category: VideoCategory }) {
   const { t } = useI18n()
-  const list = category === "ugc" ? ugcVideos : motionVideos
+  const list = category === "ugc" ? ugcVideos : category === "clips" ? clipVideos : motionVideos
   const [index, setIndex] = useState<number | null>(null)
 
   if (index !== null) {
@@ -46,7 +46,7 @@ export function VideoApp({ category }: { category: VideoCategory }) {
   return (
     <div className="p-3 text-[#15121f] sm:p-4">
       <p className="mb-3 text-sm text-[#4a4538]">
-        {category === "ugc" ? t.videos.ugcIntro : t.videos.motionIntro}{" "}
+        {category === "ugc" ? t.videos.ugcIntro : category === "clips" ? t.videos.clipsIntro : t.videos.motionIntro}{" "}
         <span className="font-bold text-[#15121f]">{list.length} {t.videos.count}</span>
       </p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

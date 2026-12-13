@@ -42,6 +42,41 @@ export function AppIcon({ id, size = 40 }: { id: AppId; size?: number }) {
           <rect x="5" y="20" width="4" height="4" fill="#ffcf3d" />
         </svg>
       )
+    case "clips":
+      return (
+        <svg {...common}>
+          <path d="M2 9 h11 l3 3 h14 v16 h-28 z" fill="#ffcf3d" stroke="#15121f" strokeWidth="2" />
+          <rect x="7" y="15" width="18" height="10" fill="#15121f" />
+          <rect x="9" y="16" width="2" height="2" fill="#fffdf6" />
+          <rect x="9" y="22" width="2" height="2" fill="#fffdf6" />
+          <rect x="21" y="16" width="2" height="2" fill="#fffdf6" />
+          <rect x="21" y="22" width="2" height="2" fill="#fffdf6" />
+          <polygon points="14,17 19,20 14,23" fill="#ff6a3d" />
+        </svg>
+      )
+    case "drive":
+      return (
+        <svg {...common}>
+          <rect x="2" y="24" width="28" height="5" fill="#39d0ff" stroke="#15121f" strokeWidth="2" />
+          <path d="M5 21 v-5 l4 -6 h12 l4 6 h3 v5 z" fill="#ff6a3d" stroke="#15121f" strokeWidth="2" />
+          <rect x="11" y="12" width="9" height="4" fill="#bfefff" />
+          <circle cx="10" cy="22" r="3" fill="#15121f" />
+          <circle cx="23" cy="22" r="3" fill="#15121f" />
+          <rect x="26" y="17" width="2" height="2" fill="#ffcf3d" />
+        </svg>
+      )
+    case "run":
+      return (
+        <svg {...common}>
+          <polygon points="4,30 12,6 20,6 28,30" fill="#241e6b" stroke="#15121f" strokeWidth="2" />
+          <line x1="16" y1="7" x2="16" y2="29" stroke="#ffcf3d" strokeWidth="1.5" strokeDasharray="3 3" />
+          <circle cx="16" cy="11" r="3" fill="#e8b38f" stroke="#15121f" strokeWidth="1.5" />
+          <rect x="13" y="14" width="6" height="7" fill="#ff6a3d" stroke="#15121f" strokeWidth="1.5" />
+          <line x1="14" y1="21" x2="11" y2="26" stroke="#15121f" strokeWidth="2" />
+          <line x1="18" y1="21" x2="21" y2="25" stroke="#15121f" strokeWidth="2" />
+          <circle cx="24" cy="17" r="2.5" fill="#ffcf3d" stroke="#15121f" strokeWidth="1" />
+        </svg>
+      )
     case "chat":
       return (
         <svg {...common}>

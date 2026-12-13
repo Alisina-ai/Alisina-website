@@ -19,7 +19,7 @@ WalletConnect (incl. WalletConnect for Agents), Nabu (@nabu_lines), MetaMask, Le
 ## What he makes
 - UGC-style videos: on-camera talking-head ads, product explainers and demos, skits (for example an "AI agent job interview" skit for WalletConnect for Agents, a Ledger "2020 me vs 2026 me" story, HeyGen avatar demos, PayBox/Phoenix Trade "my AI trades perps, I approve with a passkey" demo).
 - Motion graphics and animation: animated character series (e.g. the Nabu AI-trader agent episodes, a MetaMask fox animation), kinetic-type explainers (World prediction markets), data-driven motion ads (WalletConnect stablecoin/tokenized-gold numbers), security explainers (Ledger Donjon).
-- Clips: edits of livestreams and long content into short, punchy clips.
+- Clips: edits of livestreams and long content into short, punchy clips (mostly moments from Nabu's live trading streams, where chat votes on the market).
 - Workflow: idea → script → filming → editing, combining his own footage with AI visuals and kinetic captions.
 
 ## Contact and links
@@ -28,7 +28,9 @@ WalletConnect (incl. WalletConnect for Agents), Nabu (@nabu_lines), MetaMask, Le
 - Instagram: https://www.instagram.com/alisina_ai
 - TikTok: https://www.tiktok.com/@alisina_ai1
 - GitHub: https://github.com/Alisina-ai
-- This website has sections for UGC videos, motion graphics, ambassador roles and contact.
+- This website has sections for UGC videos, motion graphics, clips, ambassador roles and contact, plus two small browser games.
+- Portfolio counts on this website: 34 videos in total: 14 UGC videos, 8 motion-graphics videos and 12 clips.
+- Games on the site's desktop: "Ali Drive" (drive a little car around Ali's island past billboards for his partners and collect film reels) and "Ali Run" (an endless runner starring a low-poly Ali: switch lanes, jump, slide, collect coins).
 
 ## Not known (do not guess)
 - Prices / rates, exact location, age, education, past employers, personal life. For rates and availability, tell visitors to email sinavardak@gmail.com.

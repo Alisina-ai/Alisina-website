@@ -1,7 +1,7 @@
-// Generated from alisina-website-content/video_posts.md (sections A and B).
+// Generated from alisina-website-content/video_posts.md (sections A and B) plus the Clips folder.
 // Files live in public/videos/<category>/<id>.mp4 with a matching .jpg poster.
 
-export type VideoCategory = "ugc" | "motion"
+export type VideoCategory = "ugc" | "motion" | "clips"
 
 export interface VideoItem {
   id: string
@@ -36,14 +36,6 @@ export const videos: VideoItem[] = [
     "caption": "12 taps to deposit stablecoins, cut to 3: Connect → Review → Approve.",
     "date": "9 Dec 2026",
     "url": "https://x.com/Alisina_ai/status/2130686645124968457"
-  },
-  {
-    "id": "2130417760870003080",
-    "category": "ugc",
-    "brand": "Ledger · MoonPay",
-    "caption": "Ledger Atom with MoonPay — why “boring” wins in crypto.",
-    "date": "8 Dec 2026",
-    "url": "https://x.com/Alisina_ai/status/2130417760870003080"
   },
   {
     "id": "2130335358764126585",
@@ -134,14 +126,6 @@ export const videos: VideoItem[] = [
     "url": "https://x.com/Alisina_ai/status/2122014270573404433"
   },
   {
-    "id": "2130250085774831792",
-    "category": "motion",
-    "brand": "Nabu",
-    "caption": "“He didn’t trade the market. He hunted it.” — AI-trader highlight film.",
-    "date": "8 Dec 2026",
-    "url": "https://x.com/Alisina_ai/status/2130250085774831792"
-  },
-  {
     "id": "2129890168001675665",
     "category": "motion",
     "brand": "MetaMask",
@@ -158,14 +142,6 @@ export const videos: VideoItem[] = [
     "url": "https://x.com/Alisina_ai/status/2129807717640597776"
   },
   {
-    "id": "2129436039630483845",
-    "category": "motion",
-    "brand": "Nabu",
-    "caption": "Chat voted. The agent went fully rogue.",
-    "date": "5 Dec 2026",
-    "url": "https://x.com/Alisina_ai/status/2129436039630483845"
-  },
-  {
     "id": "2129211009663459735",
     "category": "motion",
     "brand": "Ledger",
@@ -174,52 +150,12 @@ export const videos: VideoItem[] = [
     "url": "https://x.com/Alisina_ai/status/2129211009663459735"
   },
   {
-    "id": "2128973834166620485",
-    "category": "motion",
-    "brand": "Nabu",
-    "caption": "Everyone said he rugs in 10 seconds. Nabu tailed him anyway.",
-    "date": "4 Dec 2026",
-    "url": "https://x.com/Alisina_ai/status/2128973834166620485"
-  },
-  {
     "id": "2128807455022830004",
     "category": "motion",
     "brand": "World",
     "caption": "Every take gets a price tag — prediction markets in kinetic type.",
     "date": "4 Dec 2026",
     "url": "https://x.com/Alisina_ai/status/2128807455022830004"
-  },
-  {
-    "id": "2128611894508306642",
-    "category": "motion",
-    "brand": "Nabu",
-    "caption": "The market’s secret strategy: wait for me to vote, then do the opposite.",
-    "date": "3 Dec 2026",
-    "url": "https://x.com/Alisina_ai/status/2128611894508306642"
-  },
-  {
-    "id": "2128266508841165231",
-    "category": "motion",
-    "brand": "Nabu",
-    "caption": "64% of chat said DOWN. Nabu went UP alone.",
-    "date": "2 Dec 2026",
-    "url": "https://x.com/Alisina_ai/status/2128266508841165231"
-  },
-  {
-    "id": "2127985962542113195",
-    "category": "motion",
-    "brand": "Nabu",
-    "caption": "Magnets leaderboard and the first referral race.",
-    "date": "1 Dec 2026",
-    "url": "https://x.com/Alisina_ai/status/2127985962542113195"
-  },
-  {
-    "id": "2127194818275311868",
-    "category": "motion",
-    "brand": "Original",
-    "caption": "Imagine your AI having a gambling limit before you do.",
-    "date": "29 Nov 2026",
-    "url": "https://x.com/Alisina_ai/status/2127194818275311868"
   },
   {
     "id": "2127104956180345263",
@@ -252,6 +188,102 @@ export const videos: VideoItem[] = [
     "caption": "Socure checks the person, WalletConnect checks the wallet.",
     "date": "17 Nov 2026",
     "url": "https://x.com/Alisina_ai/status/2122773311809601725"
+  },
+  {
+    "id": "2130417760870003080",
+    "category": "clips",
+    "brand": "Ledger · MoonPay",
+    "caption": "Ledger Atom with MoonPay — why “boring” wins in crypto.",
+    "date": "8 Dec 2026",
+    "url": "https://x.com/Alisina_ai/status/2130417760870003080"
+  },
+  {
+    "id": "2130250085774831792",
+    "category": "clips",
+    "brand": "Nabu",
+    "caption": "“He didn’t trade the market. He hunted it.” — AI-trader highlight film.",
+    "date": "8 Dec 2026",
+    "url": "https://x.com/Alisina_ai/status/2130250085774831792"
+  },
+  {
+    "id": "2129436039630483845",
+    "category": "clips",
+    "brand": "Nabu",
+    "caption": "Chat voted. The agent went fully rogue.",
+    "date": "5 Dec 2026",
+    "url": "https://x.com/Alisina_ai/status/2129436039630483845"
+  },
+  {
+    "id": "2128973834166620485",
+    "category": "clips",
+    "brand": "Nabu",
+    "caption": "Everyone said he rugs in 10 seconds. Nabu tailed him anyway.",
+    "date": "4 Dec 2026",
+    "url": "https://x.com/Alisina_ai/status/2128973834166620485"
+  },
+  {
+    "id": "2128611894508306642",
+    "category": "clips",
+    "brand": "Nabu",
+    "caption": "The market’s secret strategy: wait for me to vote, then do the opposite.",
+    "date": "3 Dec 2026",
+    "url": "https://x.com/Alisina_ai/status/2128611894508306642"
+  },
+  {
+    "id": "2128266508841165231",
+    "category": "clips",
+    "brand": "Nabu",
+    "caption": "64% of chat said DOWN. Nabu went UP alone.",
+    "date": "2 Dec 2026",
+    "url": "https://x.com/Alisina_ai/status/2128266508841165231"
+  },
+  {
+    "id": "2127985962542113195",
+    "category": "clips",
+    "brand": "Nabu",
+    "caption": "Magnets leaderboard and the first referral race.",
+    "date": "1 Dec 2026",
+    "url": "https://x.com/Alisina_ai/status/2127985962542113195"
+  },
+  {
+    "id": "2127615420148384000",
+    "category": "clips",
+    "brand": "Nabu",
+    "caption": "He let 100 people in chat pick his trades — and somehow the last round was a win.",
+    "date": "30 Nov 2026",
+    "url": "https://x.com/Alisina_ai/status/2127615420148384000"
+  },
+  {
+    "id": "2127298184581923155",
+    "category": "clips",
+    "brand": "Livestream clip",
+    "caption": "Thanksgiving gratitude: war, inflation and bags still underwater.",
+    "date": "30 Nov 2026",
+    "url": "https://x.com/Alisina_ai/status/2127298184581923155"
+  },
+  {
+    "id": "2127194818275311868",
+    "category": "clips",
+    "brand": "Original",
+    "caption": "Imagine your AI having a gambling limit before you do.",
+    "date": "29 Nov 2026",
+    "url": "https://x.com/Alisina_ai/status/2127194818275311868"
+  },
+  {
+    "id": "2126766311384772944",
+    "category": "clips",
+    "brand": "Nabu",
+    "caption": "58 minutes of Nabu live → 49 seconds of pure emotional damage.",
+    "date": "28 Nov 2026",
+    "url": "https://x.com/Alisina_ai/status/2126766311384772944"
+  },
+  {
+    "id": "2126440001990697018",
+    "category": "clips",
+    "brand": "Nabu",
+    "caption": "A diamond HAND: a Pump.fun tattoo, roasted live on Nabu's stream.",
+    "date": "27 Nov 2026",
+    "url": "https://x.com/Alisina_ai/status/2126440001990697018"
   }
 ]
 
@@ -259,3 +291,4 @@ export const videoSrc = (v: VideoItem) => `/videos/${v.category}/${v.id}.mp4`
 export const posterSrc = (v: VideoItem) => `/videos/${v.category}/${v.id}.jpg`
 export const ugcVideos = videos.filter((v) => v.category === "ugc")
 export const motionVideos = videos.filter((v) => v.category === "motion")
+export const clipVideos = videos.filter((v) => v.category === "clips")

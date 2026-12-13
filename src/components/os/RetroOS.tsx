@@ -10,6 +10,12 @@ import { PartnersApp } from "./apps/PartnersApp"
 import { VideoApp } from "./apps/VideoApp"
 import { ChatApp } from "./apps/ChatApp"
 import { ContactApp } from "./apps/ContactApp"
+import dynamic from "next/dynamic"
+
+// Games pull in three.js and their own scenes, so they load only when their window opens.
+const GameLoading = () => <div className="flex h-full items-center justify-center bg-[#0d0b24] font-pixel text-2xl text-white/80">Loading…</div>
+const DriveApp = dynamic(() => import("./apps/DriveApp"), { ssr: false, loading: GameLoading })
+const RunApp = dynamic(() => import("./apps/RunApp"), { ssr: false, loading: GameLoading })
 
 interface Props {
   /** "screen" = rendered inside the 3D monitor, "full" = plain 2D page */
@@ -107,6 +113,12 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
         return <VideoApp category="ugc" />
       case "motion":
         return <VideoApp category="motion" />
+      case "clips":
+        return <VideoApp category="clips" />
+      case "drive":
+        return <DriveApp />
+      case "run":
+        return <RunApp />
       case "chat":
         return <ChatApp />
       case "contact":
@@ -136,7 +148,8 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
       {/* Desktop icons */}
       <nav
         aria-label="Desktop"
-        className={`absolute start-0 top-0 z-[1] grid gap-1 p-2 ${compact ? "w-full grid-cols-3 sm:grid-cols-6" : "grid-cols-1"}`}
+        className={`absolute start-0 top-0 z-[1] p-2 ${compact ? "grid w-full grid-cols-3 gap-1 sm:grid-cols-5" : "flex flex-col flex-wrap content-start gap-x-1 gap-y-0.5"}`}
+        style={compact ? undefined : { height: deskH }}
       >
         {APP_ORDER.map((id) => (
           <div key={id} className="relative">
@@ -145,7 +158,7 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
               className="group flex w-[92px] flex-col items-center gap-1 rounded-none p-1.5 text-center focus:outline-none"
             >
               <span className="drop-shadow-[2px_2px_0_rgba(0,0,0,.45)]">
-                <AppIcon id={id} size={compact ? 36 : 40} />
+                <AppIcon id={id} size={compact ? 34 : deskH < 640 ? 34 : 40} />
               </span>
               <span className="px-1 text-[12px] font-semibold leading-tight text-white [text-shadow:1px_1px_0_#000] group-hover:bg-[#241e6b] group-focus-visible:bg-[#241e6b] group-focus-visible:outline group-focus-visible:outline-1 group-focus-visible:outline-dotted group-focus-visible:outline-white">
                 {t.apps[id]}
@@ -343,7 +356,7 @@ function Window({ win, title, active, maximized, hidden, deskH, canMaximize, lab
           <button className="win-btn h-[22px] w-[24px] text-base" aria-label={labels.close} onClick={onClose}>✕</button>
         </div>
       </header>
-      <div className="os-scroll min-h-0 flex-1 overflow-auto bg-[#ece7da] select-text">{children}</div>
+      <div className={`min-h-0 flex-1 ${win.id === "drive" || win.id === "run" ? "overflow-hidden bg-[#0d0b24]" : "os-scroll overflow-auto bg-[#ece7da] select-text"}`}>{children}</div>
     </section>
   )
 }
