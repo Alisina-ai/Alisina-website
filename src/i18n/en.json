@@ -80,7 +80,7 @@
   },
   "404": {
     "title": "File not found",
-    "description": "This page doesn't exist on Alisina OS.",
+    "description": "This page doesn't exist on Alisina.",
     "back": "Back home"
   },
   "games": {

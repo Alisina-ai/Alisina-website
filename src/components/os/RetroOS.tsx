@@ -145,7 +145,7 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={profile.avatar} alt="" className="mb-2 h-20 w-20 border-2 border-[#15121f] shadow-[4px_4px_0_rgba(0,0,0,.4)] sm:h-24 sm:w-24" />
         <div className="font-pixel text-5xl leading-none text-white/90 sm:text-6xl" style={{ textShadow: "3px 3px 0 #ff6a3d" }}>
-          ALISINA<span className="text-[#39d0ff]">OS</span>
+          ALISINA
         </div>
         <div className="font-pixel text-lg text-white/60">AI films · UGC · motion</div>
       </div>
@@ -217,7 +217,7 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
         >
           <div className="flex w-8 items-end justify-center bg-gradient-to-t from-[#241e6b] to-[#6b3bd1] pb-2">
             <span className="font-pixel text-xl text-white [writing-mode:vertical-rl] rotate-180">
-              ALISINA<span className="text-[#ffcf3d]">OS</span>
+              ALISINA
             </span>
           </div>
           <div className="flex-1 p-1">
