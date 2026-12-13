@@ -24,6 +24,7 @@
   },
   "apps": {
     "about": "About Me",
+    "certificate": "Certificate",
     "partners": "Ambassador & Partners",
     "ugc": "UGC Videos",
     "motion": "Motion Graphics",
@@ -113,5 +114,14 @@
     "magnet": "Coin magnet!",
     "shield": "Shield on!",
     "shieldSaved": "Shield saved you!"
+  },
+  "certificate": {
+    "badge": "Certified",
+    "issuedShort": "Higgsfield Academy · Jul 2026",
+    "issued": "Issued July 20, 2026",
+    "credential": "Credential ID",
+    "completed": "Completed the Cinema Studio Pro Guide at Higgsfield Academy.",
+    "view": "View certificate",
+    "open": "Open full size"
   }
 }

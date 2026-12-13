@@ -7,6 +7,7 @@ import { AppIcon } from "./icons"
 import { APP_ORDER, APP_SIZE, type AppId, type WinState } from "./types"
 import { AboutApp } from "./apps/AboutApp"
 import { PartnersApp } from "./apps/PartnersApp"
+import { CertificateApp } from "./apps/CertificateApp"
 import { VideoApp } from "./apps/VideoApp"
 import { ChatApp } from "./apps/ChatApp"
 import { ContactApp } from "./apps/ContactApp"
@@ -112,6 +113,8 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
     switch (id) {
       case "about":
         return <AboutApp open={open} />
+      case "certificate":
+        return <CertificateApp />
       case "partners":
         return <PartnersApp />
       case "ugc":

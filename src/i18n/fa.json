@@ -24,6 +24,7 @@
   },
   "apps": {
     "about": "درباره من",
+    "certificate": "گواهینامه",
     "partners": "سفیر و همکاران",
     "ugc": "ویدئوهای UGC",
     "motion": "موشن گرافیک",
@@ -113,5 +114,14 @@
     "magnet": "آهن‌ربای سکه!",
     "shield": "سپر فعال شد!",
     "shieldSaved": "سپر نجاتت داد!"
+  },
+  "certificate": {
+    "badge": "دارای گواهینامه",
+    "issuedShort": "آکادمی Higgsfield · ژوئیه ۲۰۲۶",
+    "issued": "صادر شده در ۲۰ ژوئیه ۲۰۲۶",
+    "credential": "شناسه گواهی",
+    "completed": "دوره Cinema Studio Pro Guide در آکادمی Higgsfield را با موفقیت گذرانده است.",
+    "view": "دیدن گواهینامه",
+    "open": "باز کردن در اندازه کامل"
   }
 }

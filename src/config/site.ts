@@ -58,3 +58,17 @@ export const brands: { name: string; url: string /* empty = no link */ }[] = [
   { name: "XP Ticket", url: "https://x.com/xpticket" },
   { name: "ChangeNOW", url: "https://x.com/ChangeNOW" },
 ]
+
+/** Course certificate shown in About Me and the Certificate window. */
+export const certificate = {
+  title: "The AI Filmmaking Pipeline",
+  kind: "Certificate of Completion",
+  course: "Cinema Studio Pro Guide",
+  issuer: "Higgsfield Academy",
+  credentialId: "HFA-2026-WEIXVXYJTBH4",
+  issued: "2026-07-20",
+  image: "/images/higgsfield-certificate.jpg",
+  thumb: "/images/higgsfield-certificate-thumb.webp",
+  width: 1280,
+  height: 856,
+}

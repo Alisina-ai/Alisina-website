@@ -17,6 +17,18 @@ export function AppIcon({ id, size = 40 }: { id: AppId; size?: number }) {
           <rect x="18" y="23" width="7" height="2" fill="#8a8374" />
         </svg>
       )
+    case "certificate":
+      return (
+        <svg {...common}>
+          <rect x="2" y="5" width="28" height="19" fill="#fffdf6" stroke="#15121f" strokeWidth="2" />
+          <rect x="5" y="8" width="22" height="13" fill="#c6f00f" />
+          <rect x="8" y="11" width="11" height="2" fill="#15121f" />
+          <rect x="8" y="15" width="8" height="2" fill="#4a4538" />
+          <polygon points="20,20 20,30 23,27 26,30 26,20" fill="#ff6a3d" stroke="#15121f" strokeWidth="1.5" />
+          <circle cx="23" cy="18" r="4" fill="#ffcf3d" stroke="#15121f" strokeWidth="2" />
+          <rect x="22" y="17" width="2" height="2" fill="#15121f" />
+        </svg>
+      )
     case "partners":
       return (
         <svg {...common}>

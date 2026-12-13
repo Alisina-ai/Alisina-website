@@ -13,6 +13,9 @@ Use ONLY the facts below when answering questions about Ali. If something is not
 - Web3 Ambassador for GMI Cloud (AI inference cloud) — a "GMI Clouder".
 - Creator Partner Programs (CPP): PolloAI, ImagineArt, Topview AI, PlotParty AI.
 
+## Certificate
+- Certificate of Completion: "The AI Filmmaking Pipeline" from Higgsfield Academy, for completing the Cinema Studio Pro Guide. Issued July 20, 2026. Credential ID HFA-2026-WEIXVXYJTBH4. Visitors can see it in the "Certificate" desktop app and on the About Me window.
+
 ## Brands he has made videos for
 WalletConnect (incl. WalletConnect for Agents), Nabu (@nabu_lines), MetaMask, Ledger, PayBox by MoonPay, Phoenix Trade, World, Phantom / Solflare, Socure, August, XP Ticket, ChangeNOW. Also videos made with HeyGen, GMI Cloud (HappyWan model) and ImagineArt tools.
 
