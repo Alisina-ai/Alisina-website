@@ -9,7 +9,9 @@
     "start": "Click the monitor to start",
     "scroll": "or scroll to zoom in",
     "skip": "Skip to 2D view",
-    "loading": "Warming up the CRT…"
+    "loading": "Warming up the CRT…",
+    "tap": "Tap the monitor to start",
+    "tapHint": "Tip: the Start menu takes you back to the desk"
   },
   "os": {
     "start": "Start",
@@ -31,6 +33,7 @@
     "clips": "Clips",
     "drive": "Ali Drive",
     "run": "Ali Run",
+    "knots": "Ali Knots",
     "chat": "Chat with Ali's Agent",
     "contact": "Contact & Socials"
   },
@@ -113,7 +116,23 @@
     "reset": "Reset",
     "magnet": "Coin magnet!",
     "shield": "Shield on!",
-    "shieldSaved": "Shield saved you!"
+    "shieldSaved": "Shield saved you!",
+    "knotsTitle": "ALI KNOTS",
+    "knotsHint": "Tap a peg, then an empty hole (or drag it). A rope that crosses nothing lifts away.",
+    "knotsTip": "Free every rope: the red pins mark crossings. Fewer moves = more stars.",
+    "level": "Level",
+    "moves": "Moves",
+    "par": "Par",
+    "crossings": "Crossings",
+    "undo": "Undo",
+    "restart": "Restart",
+    "levels": "Levels",
+    "next": "Next level",
+    "replay": "Replay",
+    "untangled": "Untangled!",
+    "allDone": "All knots untied!",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off"
   },
   "certificate": {
     "badge": "Certified",

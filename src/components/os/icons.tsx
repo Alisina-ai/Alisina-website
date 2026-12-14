@@ -89,6 +89,22 @@ export function AppIcon({ id, size = 40 }: { id: AppId; size?: number }) {
           <circle cx="24" cy="17" r="2.5" fill="#ffcf3d" stroke="#15121f" strokeWidth="1" />
         </svg>
       )
+    case "knots":
+      return (
+        <svg {...common}>
+          <circle cx="16" cy="16" r="13" fill="#d9a564" stroke="#15121f" strokeWidth="2" />
+          <circle cx="16" cy="16" r="7.5" fill="#efe7d7" stroke="#15121f" strokeWidth="1.5" />
+          <line x1="6" y1="10" x2="26" y2="21" stroke="#15121f" strokeWidth="4.5" strokeLinecap="round" />
+          <line x1="6" y1="10" x2="26" y2="21" stroke="#fffaf0" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 1.5" />
+          <line x1="9" y1="25" x2="22" y2="5" stroke="#15121f" strokeWidth="4.5" strokeLinecap="round" />
+          <line x1="9" y1="25" x2="22" y2="5" stroke="#ffcf3d" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 1.5" />
+          <circle cx="6" cy="10" r="2.6" fill="#8a5428" stroke="#15121f" strokeWidth="1.2" />
+          <circle cx="26" cy="21" r="2.6" fill="#8a5428" stroke="#15121f" strokeWidth="1.2" />
+          <circle cx="9" cy="25" r="2.6" fill="#8a5428" stroke="#15121f" strokeWidth="1.2" />
+          <circle cx="22" cy="5" r="2.6" fill="#8a5428" stroke="#15121f" strokeWidth="1.2" />
+          <rect x="15" y="14" width="3" height="3" fill="#ff6a3d" stroke="#15121f" strokeWidth="0.8" />
+        </svg>
+      )
     case "chat":
       return (
         <svg {...common}>

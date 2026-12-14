@@ -17,6 +17,7 @@ import dynamic from "next/dynamic"
 const GameLoading = () => <div className="flex h-full items-center justify-center bg-[#0d0b24] font-pixel text-2xl text-white/80">Loading…</div>
 const DriveApp = dynamic(() => import("./apps/DriveApp"), { ssr: false, loading: GameLoading })
 const RunApp = dynamic(() => import("./apps/RunApp"), { ssr: false, loading: GameLoading })
+const KnotsApp = dynamic(() => import("./apps/KnotsApp"), { ssr: false, loading: GameLoading })
 
 interface Props {
   /** "screen" = rendered inside the 3D monitor, "full" = plain 2D page */
@@ -132,6 +133,8 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
         return <DriveApp />
       case "run":
         return <RunApp />
+      case "knots":
+        return <KnotsApp />
       case "chat":
         return <ChatApp />
       case "contact":
@@ -373,7 +376,7 @@ function Window({ win, title, active, maximized, hidden, deskH, canMaximize, lab
           <button className="win-btn h-[22px] w-[24px] text-base" aria-label={labels.close} onClick={onClose}>✕</button>
         </div>
       </header>
-      <div className={`min-h-0 flex-1 ${win.id === "drive" || win.id === "run" ? "overflow-hidden bg-[#0d0b24]" : "os-scroll overflow-auto bg-[#ece7da] select-text"}`}>{children}</div>
+      <div className={`min-h-0 flex-1 ${win.id === "drive" || win.id === "run" ? "overflow-hidden bg-[#0d0b24]" : win.id === "knots" ? "overflow-hidden bg-[#e9e0cf]" : "os-scroll overflow-auto bg-[#ece7da] select-text"}`}>{children}</div>
     </section>
   )
 }

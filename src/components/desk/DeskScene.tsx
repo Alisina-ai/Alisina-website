@@ -49,11 +49,15 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
 
   useEffect(() => {
     const mount = mountRef.current!
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
+    // Phones and tablets get a lighter renderer: capped pixel ratio, cheaper shadows.
+    const touch = window.matchMedia("(pointer: coarse)").matches
+    const mobile = touch || Math.min(window.innerWidth, window.innerHeight) < 600
+    const dpr = window.devicePixelRatio || 1
+    const renderer = new THREE.WebGLRenderer({ antialias: !mobile || dpr < 2, powerPreference: mobile ? "default" : "high-performance" })
+    renderer.setPixelRatio(Math.min(dpr, mobile ? 1.5 : 1.75))
     renderer.setSize(mount.clientWidth, mount.clientHeight)
     renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.05
     renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -62,11 +66,34 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
 
     const scene = new THREE.Scene()
     scene.background = new THREE.Color("#0b0a14")
-    scene.fog = new THREE.Fog("#0b0a14", 3.2, 7)
 
-    const camera = new THREE.PerspectiveCamera(FOV, mount.clientWidth / mount.clientHeight, 0.01, 30)
-    camera.position.copy(INTRO_CAM)
-    const look = DESK_LOOK.clone()
+    /* Framing: landscape screens use the classic three-quarter view. Narrow / portrait screens widen the lens and
+       step the camera back (and a little more to the front) so the whole computer and keyboard fit the width. */
+    const deskCam = DESK_CAM.clone()
+    const deskLook = DESK_LOOK.clone()
+    const introCam = INTRO_CAM.clone()
+    const frameCamera = () => {
+      const aspect = mount.clientWidth / Math.max(1, mount.clientHeight)
+      const fov = aspect < 0.85 ? 50 : aspect < 1.25 ? 42 : FOV
+      if (aspect >= 1.25) {
+        deskCam.copy(DESK_CAM)
+        deskLook.copy(DESK_LOOK)
+        introCam.copy(INTRO_CAM)
+      } else {
+        deskLook.set(0.0, aspect < 0.85 ? 0.27 : 0.3, -0.1)
+        const dir = new THREE.Vector3(0.42, 0.34, 1).normalize()
+        const visW = 1.02 // world units across: monitor, keyboard and a bit of the desk
+        const d = Math.max(1.6, visW / 2 / (Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect))
+        deskCam.copy(deskLook).addScaledVector(dir, d)
+        introCam.copy(deskLook).addScaledVector(new THREE.Vector3(0.55, 0.45, 1).normalize(), d * 1.55)
+      }
+      const dist = deskCam.distanceTo(deskLook)
+      scene.fog = new THREE.Fog("#0b0a14", dist + 1.2, dist + 5)
+      return fov
+    }
+    const camera = new THREE.PerspectiveCamera(frameCamera(), mount.clientWidth / mount.clientHeight, 0.01, 30)
+    camera.position.copy(introCam)
+    const look = deskLook.clone()
     camera.lookAt(look)
 
     const disposables: { dispose: () => void }[] = []
@@ -124,13 +151,15 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
       // desktop icons
       const colors = ["#fffdf6", "#ffcf3d", "#ff6a3d", "#241e6b", "#ffcf3d", "#ff6a3d", "#241e6b", "#39d0ff", "#fffdf6"]
       colors.forEach((c, i) => {
-        const y = 22 + i * 74
+        // phones open the compact desktop (icons in rows along the top), so the glass previews that layout
+        const x = mobile ? 40 + (i % 5) * 120 : 36
+        const y = mobile ? 26 + Math.floor(i / 5) * 92 : 22 + i * 74
         g.fillStyle = "#15121f"
-        g.fillRect(36, y, 44, 40)
+        g.fillRect(x, y, 44, 40)
         g.fillStyle = c
-        g.fillRect(39, y + 3, 38, 34)
+        g.fillRect(x + 3, y + 3, 38, 34)
         g.fillStyle = "rgba(255,255,255,0.85)"
-        g.fillRect(28, y + 47, 60, 7)
+        g.fillRect(x - 8, y + 47, 60, 7)
       })
       // brand
       if (avatarImg.complete && avatarImg.naturalWidth) g.drawImage(avatarImg, W - 230, H - 330, 150, 150)
@@ -150,7 +179,8 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
       g.fillStyle = "#15121f"
       g.fillRect(W / 2 - 230, H / 2 + 36, 460, 6)
       g.font = "bold 44px monospace"
-      g.fillText(blinkOn ? "▶ CLICK TO START" : "  CLICK TO START", W / 2, H / 2 + 4)
+      const cta = touch ? "TAP TO START" : "CLICK TO START"
+      g.fillText(blinkOn ? `▶ ${cta}` : `  ${cta}`, W / 2, H / 2 + 4)
       // taskbar
       g.fillStyle = "#dcd6c8"
       g.fillRect(0, H - 44, W, 44)
@@ -367,14 +397,14 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
     const lampLight = new THREE.SpotLight("#ffb27a", 9, 3, 0.85, 0.55, 1.6)
     lampLight.position.set(-0.62, 0.44, -0.3)
     lampLight.target.position.set(-0.25, 0, 0.2)
-    lampLight.castShadow = true
+    lampLight.castShadow = !mobile
     lampLight.shadow.mapSize.set(1024, 1024)
     lampLight.shadow.bias = -0.0005
     scene.add(lampLight, lampLight.target)
     const key = new THREE.DirectionalLight("#cfc6ff", 0.7)
     key.position.set(1.6, 2.2, 1.8)
     key.castShadow = true
-    key.shadow.mapSize.set(1024, 1024)
+    key.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024)
     key.shadow.camera.left = -1.5
     key.shadow.camera.right = 1.5
     key.shadow.camera.top = 1.5
@@ -391,15 +421,15 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
     const zoomTarget = () => {
       const aspect = mount.clientWidth / mount.clientHeight
       const visH = Math.max(SCREEN_H / FILL, SCREEN_W / (FILL * aspect))
-      const d = visH / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)))
+      const d = visH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))
       return new THREE.Vector3(SCREEN_CENTER.x, SCREEN_CENTER.y, SCREEN_CENTER.z + d)
     }
 
     let tween: { from: THREE.Vector3; to: THREE.Vector3; lookFrom: THREE.Vector3; lookTo: THREE.Vector3; t0: number; dur: number; done: () => void } | null = {
-      from: INTRO_CAM.clone(),
-      to: DESK_CAM.clone(),
-      lookFrom: DESK_LOOK.clone(),
-      lookTo: DESK_LOOK.clone(),
+      from: introCam.clone(),
+      to: deskCam.clone(),
+      lookFrom: deskLook.clone(),
+      lookTo: deskLook.clone(),
       t0: performance.now(),
       dur: 2200,
       done: () => {},
@@ -448,7 +478,7 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
           })
         } else if (p === "zoomOut") {
           setScreenBlank(false)
-          startTween(DESK_CAM.clone(), DESK_LOOK.clone(), 1300, () => cbs.current.onZoomOutDone())
+          startTween(deskCam.clone(), deskLook.clone(), 1300, () => cbs.current.onZoomOutDone())
         }
         needsRender = true
       },
@@ -480,7 +510,9 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
     const onResize = () => {
       renderer.setSize(mount.clientWidth, mount.clientHeight)
       camera.aspect = mount.clientWidth / mount.clientHeight
+      camera.fov = frameCamera()
       camera.updateProjectionMatrix()
+      if (current === "desk" && !tween) look.copy(deskLook)
       if (current === "os") {
         settleOnScreen()
         renderer.render(scene, camera)
@@ -518,7 +550,9 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
         needsRender = true
       } else if (current === "desk") {
         // gentle parallax following the pointer
-        parallax.set(DESK_CAM.x + pointer.x * 0.18, DESK_CAM.y - pointer.y * 0.08, DESK_CAM.z)
+        // touch screens get a slow idle sway instead of following a mouse
+        const sway = touch ? Math.sin(now / 2400) * 0.06 : 0
+        parallax.set(deskCam.x + pointer.x * (touch ? 0.05 : 0.18) + sway, deskCam.y - pointer.y * (touch ? 0.02 : 0.08), deskCam.z)
         camera.position.lerp(parallax, 0.04)
         camera.lookAt(look)
         needsRender = true

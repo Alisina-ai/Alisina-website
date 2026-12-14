@@ -1,6 +1,6 @@
-export type AppId = "about" | "certificate" | "partners" | "ugc" | "motion" | "clips" | "drive" | "run" | "chat" | "contact"
+export type AppId = "about" | "certificate" | "partners" | "ugc" | "motion" | "clips" | "drive" | "run" | "knots" | "chat" | "contact"
 
-export const APP_ORDER: AppId[] = ["about", "certificate", "partners", "ugc", "motion", "clips", "drive", "run", "chat", "contact"]
+export const APP_ORDER: AppId[] = ["about", "certificate", "partners", "ugc", "motion", "clips", "drive", "run", "knots", "chat", "contact"]
 
 export interface WinState {
   id: AppId
@@ -24,6 +24,7 @@ export const APP_SIZE: Record<AppId, { w: number; h: number }> = {
   clips: { w: 760, h: 540 },
   drive: { w: 820, h: 560 },
   run: { w: 560, h: 620 },
+  knots: { w: 620, h: 680 },
   chat: { w: 440, h: 520 },
   contact: { w: 500, h: 440 },
 }
