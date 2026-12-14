@@ -33,7 +33,7 @@ WalletConnect (incl. WalletConnect for Agents), Nabu (@nabu_lines), MetaMask, Le
 - GitHub: https://github.com/Alisina-ai
 - This website has sections for UGC videos, motion graphics, clips, ambassador roles and contact, plus two small browser games.
 - Portfolio counts on this website: 34 videos in total: 14 UGC videos, 8 motion-graphics videos and 12 clips.
-- Games on the site's desktop: "Ali Drive" (drive a little car around Ali's island past billboards for his partners and collect film reels), "Ali Run" (an endless runner starring a low-poly Ali: switch lanes, jump, slide, collect coins) and "Ali Knots" (a calm rope-untangle puzzle on a wooden ring: move the pegs to empty holes until no rope crosses another; 12 levels).
+- Games on the site's desktop: "Ali Drive" (drive a little car around Ali's island past billboards for his partners and collect film reels), "Ali Run" (an endless runner starring a low-poly Ali: switch lanes, jump, slide, collect coins) and "Ali Knots" (a rope-untangle puzzle on a wooden ring where ropes weave over and under each other: move pegs to empty holes; a rope lifts off once nothing lies on top of it, wrong moves drag a rope under others and tie more knots; 12 levels).
 
 ## Not known (do not guess)
 - Prices / rates, exact location, age, education, past employers, personal life. For rates and availability, tell visitors to email sinavardak@gmail.com.

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useI18n } from "@/i18n/context"
 import { createKnots, KNOTS_LEVELS, type KnotsApi } from "@/components/games/knots"
 
-const STORE = "alisina-knots-v1"
+const STORE = "alisina-knots-v2" // v2: new over/under levels
 interface Progress {
   unlocked: number
   best: Record<number, number>
@@ -30,7 +30,14 @@ export default function KnotsApp() {
   const progressRef = useRef(progress)
   const [level, setLevel] = useState(0)
   const levelRef = useRef(0)
-  const [hud, setHud] = useState({ moves: 0, crossings: 0, ropesLeft: 0, canUndo: false })
+  const [hud, setHud] = useState({ moves: 0, knots: 0, ropesLeft: 0, canUndo: false })
+  // knot counter bump: "up" when a wrong move ties a knot, "down" when one comes undone
+  const [bump, setBump] = useState<{ dir: "up" | "down"; n: number } | null>(null)
+  const knotsRef = useRef<number | null>(null)
+  const [toast, setToast] = useState(0)
+  const [boardBottom, setBoardBottom] = useState<number | null>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [narrow, setNarrow] = useState(false)
   const [solved, setSolved] = useState<{ moves: number; stars: number } | null>(null)
   const [showLevels, setShowLevels] = useState(false)
 
@@ -50,6 +57,9 @@ export default function KnotsApp() {
       setLevel(li)
       setSolved(null)
       setShowLevels(false)
+      knotsRef.current = null
+      setBump(null)
+      setToast(0)
       api.current?.load(li)
       save({ ...progressRef.current, level: li })
     },
@@ -67,7 +77,14 @@ export default function KnotsApp() {
     levelRef.current = start
     setLevel(start)
     const game = createKnots(canvas, {
-      onState: setHud,
+      onState: (st) => {
+        const prev = knotsRef.current
+        knotsRef.current = st.knots
+        if (prev !== null && st.knots !== prev) setBump((b) => ({ dir: st.knots > prev ? "up" : "down", n: (b?.n ?? 0) + 1 }))
+        setHud(st)
+      },
+      onBlocked: () => setToast((n) => n + 1),
+      onLayout: (b) => setBoardBottom(b.height - b.bottom > 70 ? b.bottom : null),
       isMuted: () => progressRef.current.muted,
       onSolved: (moves) => {
         const li = levelRef.current
@@ -79,44 +96,75 @@ export default function KnotsApp() {
       },
     })
     api.current = game
+    knotsRef.current = null
     game.load(start)
+    const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < 470))
+    if (rootRef.current) ro.observe(rootRef.current)
     return () => {
+      ro.disconnect()
       game.destroy()
       api.current = null
     }
   }, [save])
 
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(0), 2200)
+    return () => clearTimeout(id)
+  }, [toast])
+
   const par = KNOTS_LEVELS[level].par
   const last = level === KNOTS_LEVELS.length - 1
-  const pill = "flex items-center gap-1 rounded-full border border-[#7a5a36]/40 bg-[#fbf6ea]/90 px-2.5 py-1 shadow-[0_2px_6px_rgba(60,35,10,.18)]"
+  const pill = "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#7a5a36]/40 bg-[#fbf6ea]/90 px-2 py-1 shadow-[0_2px_6px_rgba(60,35,10,.18)]"
   const btn =
-    "flex h-8 min-w-8 items-center justify-center rounded-full border border-[#7a5a36]/45 bg-[#fbf6ea]/95 px-2 text-[15px] text-[#4a2f15] shadow-[0_2px_6px_rgba(60,35,10,.2)] transition hover:bg-white active:translate-y-px disabled:opacity-40"
+    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#7a5a36]/45 bg-[#fbf6ea]/95 px-2 text-[15px] text-[#4a2f15] shadow-[0_2px_6px_rgba(60,35,10,.2)] transition hover:bg-white active:translate-y-px disabled:opacity-40"
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#e9e0cf] text-[#3d2814] select-none" dir={dir}>
+    <div ref={rootRef} className="relative h-full w-full overflow-hidden bg-[#e9e0cf] text-[#3d2814] select-none" dir={dir}>
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full touch-none" aria-label={k.knotsTitle} />
 
-      {/* HUD */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-1.5 p-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className={`${pill} font-pixel text-lg leading-none`}>
-            {k.level} {level + 1}
+      {/* HUD: one compact row on every width */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-nowrap items-center justify-between gap-1 p-1.5 sm:p-2">
+        <div className="flex min-w-0 flex-nowrap items-center gap-1">
+          <span className={`${pill} font-pixel text-lg leading-none`} title={`${k.level} ${level + 1}`}>
+            {narrow ? "L" : `${k.level} `}
+            {level + 1}
             <span className="text-[#8a6a45]">/{KNOTS_LEVELS.length}</span>
           </span>
-          <span className={`${pill} text-[13px]`}>
-            {k.moves} <b className="font-pixel text-lg leading-none">{hud.moves}</b>
+          <span className={`${pill} text-[12px]`} title={`${k.moves} · ${k.par} ${par}`}>
+            {!narrow && <span>{k.moves}</span>}
+            <b className="font-pixel text-lg leading-none">{hud.moves}</b>
             <span className="text-[#8a6a45]">
-              · {k.par} {par}
+              {narrow ? "/" : `· ${k.par} `}
+              {par}
             </span>
           </span>
-          <span className={`${pill} text-[13px]`} title={k.crossings}>
-            <span className="inline-block h-2.5 w-2.5 rounded-full border border-white bg-[#d62828]" />
-            <b className="font-pixel text-lg leading-none">{hud.crossings}</b>
+          <span
+            key={bump ? bump.n : 0}
+            className={`${pill} text-[12px] ${bump ? (bump.dir === "up" ? "animate-[knotUp_.55s_ease-out]" : "animate-[knotDown_.55s_ease-out]") : ""}`}
+            title={k.crossings}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+              <path d="M3 16c5 0 6-9 11-9s5 5 2 6-6-4-9-1-1 7 4 7" fill="none" stroke="#b5832c" strokeWidth="3" strokeLinecap="round" />
+              <circle cx="12" cy="11.5" r="3" fill="#d62828" stroke="#fff6ea" strokeWidth="1.2" />
+            </svg>
+            {!narrow && <span>{k.crossings}</span>}
+            <b className={`font-pixel text-lg leading-none ${bump?.dir === "up" ? "text-[#b3261e]" : ""}`}>{hud.knots}</b>
           </span>
         </div>
-        <div className="pointer-events-auto flex items-center gap-1.5">
-          <button className={btn} onClick={() => api.current?.undo()} disabled={!hud.canUndo} aria-label={k.undo} title={k.undo}>
-            ↶
+        <div className="pointer-events-auto flex shrink-0 flex-nowrap items-center gap-1">
+          <button
+            className="flex h-8 min-w-9 items-center justify-center gap-1 rounded-full border-2 border-[#3d2814] bg-[#ffcf3d] px-2 text-[13px] font-bold text-[#2a1a0a] shadow-[2px_2px_0_#3d2814] transition hover:-translate-y-px active:translate-y-px disabled:border-[#7a5a36]/60 disabled:bg-[#efe3c8] disabled:text-[#7a5a36] disabled:shadow-none"
+            onClick={() => api.current?.undo()}
+            disabled={!hud.canUndo}
+            aria-label={k.undo}
+            title={k.undo}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+            </svg>
+            {!narrow && <span>{k.undo}</span>}
           </button>
           <button className={btn} onClick={() => goto(level)} aria-label={k.restart} title={k.restart}>
             ⟳
@@ -138,9 +186,21 @@ export default function KnotsApp() {
         </div>
       </div>
 
-      {/* hint */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-1.5 flex justify-center px-3">
-        <span className="max-w-full rounded-2xl bg-[#fbf6ea]/85 px-3 py-0.5 text-center leading-snug text-[12px] text-[#5a3d20] shadow-[0_1px_4px_rgba(60,35,10,.15)]">
+      {/* "pinned" toast when a rope can't be dragged out from under another */}
+      {toast > 0 && (
+        <div className="pointer-events-none absolute inset-x-0 top-12 z-[5] flex justify-center px-3">
+          <span key={toast} className="animate-[toastIn_.2s_ease-out] rounded-full border border-[#b3261e]/50 bg-[#fff1ec]/95 px-3 py-1 text-center text-[12px] font-semibold text-[#8a1c14] shadow-[0_2px_8px_rgba(80,20,10,.25)]">
+            {k.knotsBlocked}
+          </span>
+        </div>
+      )}
+
+      {/* hint: hugs the board from below on tall windows, else sits at the bottom */}
+      <div
+        className="pointer-events-none absolute inset-x-0 flex justify-center px-3"
+        style={boardBottom !== null ? { top: boardBottom + 4 } : { bottom: 6 }}
+      >
+        <span className="max-w-[560px] rounded-2xl bg-[#fbf6ea]/88 px-3 py-1 text-center leading-snug text-[12px] text-[#5a3d20] shadow-[0_1px_4px_rgba(60,35,10,.15)]">
           {level < 2 ? k.knotsHint : k.knotsTip}
         </span>
       </div>

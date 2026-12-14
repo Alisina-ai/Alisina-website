@@ -1,30 +1,115 @@
 /* Ali Knots: an original rope-untangle puzzle drawn on a 2D canvas.
- * Holes sit round a wooden ring; every rope runs straight between two pegs. Move a peg to an empty hole.
- * A rope that crosses no other rope lifts off the board. Clear the board to solve the level.
- * Every level below was checked by a solver; `par` is the best move count it found. */
+ * Holes sit round a wooden ring; every rope runs straight between two pegs, and wherever two ropes cross,
+ * one lies OVER the other. Move a peg to an empty hole:
+ *   - a crossing the moved rope slides off (it was on top) comes undone: a knot loosens;
+ *   - a rope pinned UNDER another rope cannot be dragged out from under it (the move is refused);
+ *   - a rope the moved end newly sweeps across ends up lying on top of it: the moved rope is dragged
+ *     underneath and a new knot is tied.
+ * A rope with nothing lying on top of it lifts off the board. Lift every rope to solve the level.
+ * Every level below was checked by a breadth-first solver over ropes + over/under orders; `par` is its
+ * shortest solution. */
 
 export interface KnotsLevel {
   holes: number
   par: number
   ropes: [number, number][]
+  /** [top, bottom]: rope `top` lies over rope `bottom` where they cross */
+  over: [number, number][]
 }
 
 export const KNOTS_LEVELS: KnotsLevel[] = (
   [
-    [10, 1, [[6, 1], [9, 2]]],
-    [12, 2, [[1, 10], [4, 0], [3, 11]]],
-    [12, 2, [[10, 2], [1, 7], [0, 4]]],
-    [14, 2, [[5, 0], [7, 13], [12, 3], [10, 2]]],
-    [14, 2, [[10, 1], [2, 13], [0, 5], [11, 3]]],
-    [14, 4, [[2, 8], [5, 0], [7, 1], [13, 4], [11, 3]]],
-    [16, 3, [[13, 2], [14, 5], [4, 12], [3, 7], [15, 6]]],
-    [16, 4, [[0, 11], [15, 8], [9, 4], [13, 7], [3, 6], [5, 10]]],
-    [16, 4, [[11, 7], [14, 3], [2, 13], [1, 9], [5, 15], [0, 12]]],
-    [18, 4, [[13, 3], [2, 8], [0, 12], [1, 14], [17, 7], [9, 4], [10, 15]]],
-    [18, 5, [[4, 14], [10, 16], [11, 1], [8, 2], [12, 9], [6, 15], [3, 13]]],
-    [18, 5, [[16, 7], [9, 1], [5, 11], [8, 14], [2, 0], [12, 3], [10, 4], [13, 6]]],
-  ] as [number, number, [number, number][]][]
-).map(([holes, par, ropes]) => ({ holes, par, ropes }))
+    [10, 1, [[5,9],[3,0],[8,1],[7,2]], [[0,2],[1,3],[2,1],[3,0]]],
+    [10, 2, [[7,1],[8,5],[2,9],[0,6]], [[0,1],[0,2],[1,3],[2,3],[3,0]]],
+    [10, 2, [[6,1],[3,8],[2,7],[0,4]], [[0,1],[0,2],[1,2],[2,3],[3,0],[3,1]]],
+    [12, 3, [[11,7],[2,8],[0,4],[6,1],[10,3]], [[0,1],[1,2],[1,3],[2,3],[3,4],[4,0],[4,1],[4,2]]],
+    [12, 4, [[11,4],[1,7],[9,2],[6,0],[10,3]], [[0,2],[0,4],[1,0],[1,2],[1,3],[2,3],[2,4],[3,0],[3,4],[4,1]]],
+    [14, 4, [[2,8],[13,7],[6,10],[12,4],[1,9],[3,11]], [[0,2],[0,3],[1,0],[1,4],[2,1],[2,4],[3,1],[3,5],[4,3],[4,5],[5,0],[5,1]]],
+    [14, 5, [[2,8],[9,1],[13,5],[12,6],[7,0],[3,11]], [[0,2],[0,3],[1,2],[1,4],[2,4],[2,5],[3,1],[3,5],[4,0],[4,3],[5,0],[5,1],[5,4]]],
+    [14, 5, [[0,8],[9,3],[12,4],[2,7],[13,6],[11,5]], [[0,2],[1,0],[1,2],[1,5],[2,3],[2,4],[3,1],[3,4],[4,0],[4,1],[4,5],[5,0],[5,3]]],
+    [16, 6, [[13,5],[11,3],[6,0],[1,7],[12,4],[8,14],[2,9]], [[0,1],[0,2],[0,5],[1,2],[1,3],[1,4],[1,6],[2,4],[2,6],[3,0],[3,2],[4,0],[4,3],[4,6],[5,1],[5,4],[6,0],[6,3],[6,5]]],
+    [16, 7, [[4,11],[5,13],[10,0],[8,2],[3,12],[7,15],[9,1]], [[0,2],[0,5],[1,0],[1,4],[1,6],[2,1],[2,4],[3,0],[3,1],[4,3],[4,5],[5,1],[5,2],[5,3],[5,6],[6,0],[6,4]]],
+    [16, 7, [[5,13],[12,4],[9,15],[11,3],[14,6],[8,1],[0,7]], [[0,3],[0,4],[0,5],[1,0],[1,2],[1,4],[2,0],[2,3],[3,1],[3,5],[3,6],[4,2],[4,3],[4,6],[5,1],[5,4],[5,6],[6,0],[6,1]]],
+    [18, 8, [[10,1],[2,11],[3,12],[4,13],[6,17],[0,8],[7,14],[9,16]], [[0,2],[0,4],[0,6],[0,7],[1,0],[1,2],[1,6],[1,7],[2,4],[2,5],[3,0],[3,1],[3,2],[4,1],[4,3],[4,5],[5,0],[5,1],[5,3],[5,6],[6,2],[6,3],[6,7],[7,2],[7,3]]],
+  ] as [number, number, [number, number][], [number, number][]][]
+).map(([holes, par, ropes, over]) => ({ holes, par, ropes, over }))
+
+/* ---------------- the knot model (pure: shared by the game and the solver check) ---------------- */
+export type Chord = [number, number] | null
+/** pair key "i,j" (i < j) -> index of the rope lying on top at that crossing */
+export type OverMap = Record<string, number>
+
+export const pairKey = (i: number, j: number) => (i < j ? `${i},${j}` : `${j},${i}`)
+const pairOf = (k: string) => k.split(",").map(Number) as [number, number]
+
+/** Two chords of a circle cross exactly when their end holes interleave. */
+export function chordsCross(a: number, b: number, c: number, d: number) {
+  if (a === c || a === d || b === c || b === d) return false
+  const lo = Math.min(a, b)
+  const hi = Math.max(a, b)
+  return lo < c && c < hi ? !(lo < d && d < hi) : lo < d && d < hi
+}
+
+const movedChord = (r: [number, number], end: 0 | 1, hole: number): [number, number] => (end === 0 ? [hole, r[1]] : [r[0], hole])
+
+/** Ropes lying on top of rope i that the move would drag it out from under. Empty = the move is allowed. */
+export function knotBlockers(ropes: Chord[], over: OverMap, i: number, end: 0 | 1, hole: number): number[] {
+  const nc = movedChord(ropes[i]!, end, hole)
+  const out: number[] = []
+  for (const k in over) {
+    const [p, q] = pairOf(k)
+    if (p !== i && q !== i) continue
+    const top = over[k]
+    if (top === i) continue
+    const t = ropes[top]
+    if (t && !chordsCross(nc[0], nc[1], t[0], t[1])) out.push(top)
+  }
+  return out
+}
+
+/** Apply a (legal) move. Returns the new state and which ropes gained / lost a crossing with rope i. */
+export function knotMove(ropes: Chord[], over: OverMap, i: number, end: 0 | 1, hole: number) {
+  const old = ropes[i]!
+  const nc = movedChord(old, end, hole)
+  const nover: OverMap = {}
+  for (const k in over) {
+    const [p, q] = pairOf(k)
+    if (p !== i && q !== i) nover[k] = over[k]
+  }
+  const added: number[] = []
+  const removed: number[] = []
+  ropes.forEach((r, j) => {
+    if (j === i || !r) return
+    const before = chordsCross(old[0], old[1], r[0], r[1])
+    const after = chordsCross(nc[0], nc[1], r[0], r[1])
+    const k = pairKey(i, j)
+    if (before && after) nover[k] = over[k]
+    else if (before) removed.push(j)
+    else if (after) {
+      nover[k] = j // the moved rope is dragged underneath the rope it sweeps across
+      added.push(j)
+    }
+  })
+  const nropes = ropes.slice()
+  nropes[i] = nc
+  return { ropes: nropes, over: nover, added, removed }
+}
+
+/** Ropes on the board with nothing lying on top of them: they lift off. */
+export function knotFree(ropes: Chord[], over: OverMap): number[] {
+  const under = new Set<number>()
+  for (const k in over) {
+    const [p, q] = pairOf(k)
+    under.add(over[k] === p ? q : p)
+  }
+  return ropes.map((r, i) => (r && !under.has(i) ? i : -1)).filter((i) => i >= 0)
+}
+
+export function levelOverMap(L: KnotsLevel): OverMap {
+  const m: OverMap = {}
+  for (const [t, b] of L.over) m[pairKey(t, b)] = t
+  return m
+}
 
 interface RopeColor {
   base: string
@@ -40,17 +125,20 @@ const ACCENTS: RopeColor[] = [
   { base: "#7fa3c8", light: "#cfe3f7", dark: "#4c6f93", groove: "#2f4762" }, // dusty blue
   { base: "#e39aa9", light: "#ffd9e1", dark: "#a8606f", groove: "#723c48" }, // rose
 ]
-/** Which rope gets which colour: one accent from level 1, another every three levels; the rest cream. */
+/** Which rope gets which colour: one accent from level 1, another every two levels; the rest cream. */
 function levelColors(levelIndex: number, count: number): RopeColor[] {
-  const accents = Math.min(ACCENTS.length, count - 1, 1 + Math.floor(levelIndex / 3))
+  const accents = Math.min(ACCENTS.length, count - 1, 1 + Math.floor(levelIndex / 2))
   const out: RopeColor[] = Array.from({ length: count }, () => CREAM)
   for (let i = 0; i < accents; i++) out[(i * 2 + 1) % count] = ACCENTS[i]
   return out
 }
 
 export interface KnotsHooks {
-  onState: (s: { moves: number; crossings: number; ropesLeft: number; canUndo: boolean }) => void
+  onState: (s: { moves: number; knots: number; ropesLeft: number; canUndo: boolean }) => void
   onSolved: (moves: number) => void
+  onBlocked?: () => void
+  /** where the board sits inside the canvas (CSS px), so the HUD can hug it */
+  onLayout?: (b: { top: number; bottom: number; height: number }) => void
   isMuted: () => boolean
 }
 
@@ -65,7 +153,6 @@ type End = 0 | 1
 interface Rope {
   a: number
   b: number
-  z: number
   color: RopeColor
   state: "on" | "freeing" | "gone"
   t0: number
@@ -74,16 +161,15 @@ interface Pt {
   x: number
   y: number
 }
+interface Fx {
+  kind: "tight" | "loose" | "block"
+  x: number
+  y: number
+  t0: number
+  dur: number
+}
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
-
-/** Two chords of a circle cross exactly when their end holes interleave. */
-function chordsCross(a: number, b: number, c: number, d: number) {
-  if (a === c || a === d || b === c || b === d) return false
-  const lo = Math.min(a, b)
-  const hi = Math.max(a, b)
-  return lo < c && c < hi ? !(lo < d && d < hi) : lo < d && d < hi
-}
 
 function mulberry(seed: number) {
   return () => {
@@ -95,13 +181,30 @@ function mulberry(seed: number) {
   }
 }
 
+/** segment–segment intersection, null when they don't meet */
+function segX(p1: Pt, p2: Pt, p3: Pt, p4: Pt): Pt | null {
+  const den = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x)
+  if (Math.abs(den) < 1e-6) return null
+  const t = ((p1.x - p3.x) * (p3.y - p4.y) - (p1.y - p3.y) * (p3.x - p4.x)) / den
+  const u = -((p1.x - p2.x) * (p1.y - p3.y) - (p1.y - p2.y) * (p1.x - p3.x)) / den
+  if (t < 0 || t > 1 || u < 0 || u > 1) return null
+  return { x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) }
+}
+const distToSeg = (p: Pt, a: Pt, b: Pt) => {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const l2 = dx * dx + dy * dy || 1
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2))
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+}
+
 export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): KnotsApi {
   const ctx = canvas.getContext("2d")!
   let dpr = 1
   let W = 0
   let H = 0
-  const PAD_TOP = 52
-  const PAD_BOTTOM = 40
+  const PAD_TOP = 50
+  const PAD_BOTTOM = 34
   // geometry
   let cx = 0
   let cy = 0
@@ -119,15 +222,16 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
 
   let levelIndex = 0
   let ropes: Rope[] = []
-  let zTop = 0
+  let over: OverMap = {}
   let moves = 0
-  let history: { ropes: Rope[]; moves: number }[] = []
+  let history: { ropes: Rope[]; over: OverMap; moves: number }[] = []
   let selected: { r: number; e: End } | null = null
   let drag: { r: number; e: End; x: number; y: number; sx: number; sy: number; moved: boolean; id: number } | null = null
-  let anim: { r: number; e: End; from: Pt; t0: number; dur: number } | null = null
+  let anim: { r: number; e: End; from: Pt; t0: number; dur: number; move: boolean; added: number[] } | null = null
   let hover: Pt | null = null
   let solved = false
   let destroyed = false
+  const fx: Fx[] = []
   const confetti: { x: number; y: number; vx: number; vy: number; rot: number; vr: number; s: number; c: string; life: number }[] = []
 
   /* ---------------- sound (Web Audio, off unless the player turns it on) ---------------- */
@@ -158,6 +262,19 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
       tone(150, 0.16, "sine", 0.3, 0.6)
       tone(900, 0.04, "square", 0.04)
     },
+    // rope creaking tight around another rope
+    tight: () => {
+      tone(140, 0.32, "sawtooth", 0.07, 0.55)
+      tone(95, 0.22, "square", 0.04, 0.7, 0.08)
+    },
+    loose: () => {
+      tone(330, 0.18, "triangle", 0.1, 1.6)
+      tone(495, 0.16, "sine", 0.06, 1.4, 0.06)
+    },
+    block: () => {
+      tone(110, 0.12, "square", 0.08, 0.8)
+      tone(92, 0.14, "square", 0.08, 0.8, 0.11)
+    },
     free: () => [660, 880, 1175].forEach((f, i) => tone(f, 0.22, "triangle", 0.1, 1, i * 0.07)),
     win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.35, "triangle", 0.12, 1, i * 0.1)),
   }
@@ -175,11 +292,14 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
     dpr = Math.min(window.devicePixelRatio || 1, 2)
     canvas.width = Math.round(W * dpr)
     canvas.height = Math.round(H * dpr)
-    const top = W < 420 ? 64 : PAD_TOP
-    const avail = Math.min(W - 16, H - top - PAD_BOTTOM)
-    R = Math.max(60, (avail / 2) * 0.95)
+    const top = PAD_TOP
+    const availH = H - top - PAD_BOTTOM
+    const avail = Math.min(W - 12, availH)
+    R = Math.max(60, (avail / 2) * 0.96)
     cx = W / 2
-    cy = top + (H - top - PAD_BOTTOM) / 2 - R * 0.015
+    // tall (phone) windows: sit the board a little above centre so the hint can hug it from below
+    const spare = availH - 2 * R
+    cy = top + R + (spare > 80 ? spare * 0.38 : spare / 2)
     Rm = R * 0.85
     const spacing = (2 * Math.PI * Rm) / N
     rp = Math.min(R * 0.105, spacing * 0.37)
@@ -189,6 +309,7 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
     boardCache = drawBoard()
     pegSprite = drawPegSprite()
     ropeTiles.clear()
+    hooks.onLayout?.({ top: cy - R, bottom: cy + R * 1.06, height: H })
   }
 
   const offscreen = () => {
@@ -583,7 +704,7 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
     return t
   }
 
-  function drawRope(p: Pt, q: Pt, color: RopeColor, alpha: number, lift: number) {
+  function drawRope(p: Pt, q: Pt, color: RopeColor, alpha: number, lift: number, shadow = true) {
     const dx = q.x - p.x
     const dy = q.y - p.y
     const len = Math.hypot(dx, dy)
@@ -594,7 +715,7 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
     ctx.translate(p.x, p.y)
     ctx.rotate(Math.atan2(dy, dx))
     // soft drop shadow on whatever lies below
-    ctx.shadowColor = `rgba(45,25,8,${0.42 - lift * 0.15})`
+    ctx.shadowColor = shadow ? `rgba(45,25,8,${0.42 - lift * 0.15})` : "transparent"
     ctx.shadowBlur = rw * (0.45 + lift * 0.8) * dpr
     ctx.shadowOffsetX = rw * (0.18 + lift * 0.5) * dpr
     ctx.shadowOffsetY = rw * (0.3 + lift * 0.7) * dpr
@@ -668,23 +789,18 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
   }
 
   /* ---------------- rules ---------------- */
+  const chords = (): Chord[] => ropes.map((r) => (r.state === "on" ? [r.a, r.b] : null))
   const occupied = (h: number) => ropes.some((r) => r.state !== "gone" && (r.a === h || r.b === h))
-  const crossingsOf = (i: number) => {
-    const r = ropes[i]
-    let n = 0
-    ropes.forEach((s, j) => {
-      if (j !== i && s.state === "on" && chordsCross(r.a, r.b, s.a, s.b)) n++
-    })
-    return n
-  }
-  const totalCrossings = () => {
-    let n = 0
-    for (let i = 0; i < ropes.length; i++)
-      for (let j = i + 1; j < ropes.length; j++) if (ropes[i].state === "on" && ropes[j].state === "on" && chordsCross(ropes[i].a, ropes[i].b, ropes[j].a, ropes[j].b)) n++
-    return n
+  const knotCount = () => Object.keys(over).length
+  const underOf = (i: number) => {
+    for (const k in over) {
+      const [p, q] = k.split(",").map(Number)
+      if ((p === i || q === i) && over[k] !== i) return true
+    }
+    return false
   }
   const report = () =>
-    hooks.onState({ moves, crossings: totalCrossings(), ropesLeft: ropes.filter((r) => r.state === "on").length, canUndo: history.length > 0 && !solved })
+    hooks.onState({ moves, knots: knotCount(), ropesLeft: ropes.filter((r) => r.state === "on").length, canUndo: history.length > 0 && !solved })
 
   const endPos = (i: number, e: End): Pt => {
     if (drag && drag.r === i && drag.e === e && drag.moved) return { x: drag.x, y: drag.y }
@@ -702,34 +818,60 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
     if (selected && selected.r === i && selected.e === e) return 0.75
     return 0
   }
+  const crossPt = (i: number, j: number) => segX(endPos(i, 0), endPos(i, 1), endPos(j, 0), endPos(j, 1))
 
+  const addFx = (kind: Fx["kind"], p: Pt | null, dur = 650) => {
+    if (p) fx.push({ kind, x: p.x, y: p.y, t0: performance.now(), dur })
+  }
+
+  /** lift every rope with nothing on top of it; when they're gone, look again (one rope leaving can free the next) */
   const settle = () => {
-    // ropes that cross nothing lift away
-    const free = ropes.map((r, i) => (r.state === "on" && crossingsOf(i) === 0 ? i : -1)).filter((i) => i >= 0)
+    const free = knotFree(chords(), over)
     const now = performance.now()
     free.forEach((i) => {
       ropes[i].state = "freeing"
       ropes[i].t0 = now
       const p = holePos(ropes[i].a)
       const q = holePos(ropes[i].b)
-      burst((p.x + q.x) / 2, (p.y + q.y) / 2, 14, [ropes[i].color.base, ropes[i].color.light, "#ffffff"], 0.6)
+      burst((p.x + q.x) / 2, (p.y + q.y) / 2, 14, [ropes[i].color.base, ropes[i].color.light, "#ffffff", "#7be07f"], 0.6)
     })
-    if (free.length) sfx.free()
+    if (free.length) {
+      for (const k of Object.keys(over)) {
+        const [p, q] = k.split(",").map(Number)
+        if (free.includes(p) || free.includes(q)) delete over[k]
+      }
+      sfx.free()
+    }
     report()
   }
 
   const busy = () => Boolean(anim) || ropes.some((r) => r.state === "freeing")
 
-  const moveEnd = (i: number, e: End, hole: number, from: Pt) => {
-    history.push({ ropes: ropes.map((r) => ({ ...r })), moves })
-    if (history.length > 60) history.shift()
+  const tryMove = (i: number, e: End, hole: number, from: Pt) => {
+    const blockers = knotBlockers(chords(), over, i, e, hole)
+    if (blockers.length) {
+      // the rope is pinned: it can't be dragged out from under these ropes. Tug, flash the knots, snap back.
+      blockers.forEach((b) => addFx("block", crossPt(i, b), 800))
+      sfx.block()
+      hooks.onBlocked?.()
+      anim = { r: i, e, from, t0: performance.now(), dur: 240, move: false, added: [] }
+      selected = null
+      return
+    }
+    sfx.place()
+    history.push({ ropes: ropes.map((r) => ({ ...r })), over: { ...over }, moves })
+    if (history.length > 80) history.shift()
+    const res = knotMove(chords(), over, i, e, hole)
+    // knots that come undone loosen where they were
+    res.removed.forEach((j) => addFx("loose", crossPt(i, j), 700))
     const r = ropes[i]
     if (e === 0) r.a = hole
     else r.b = hole
-    r.z = ++zTop
+    over = res.over
     moves++
-    anim = { r: i, e, from, t0: performance.now(), dur: 300 }
+    anim = { r: i, e, from, t0: performance.now(), dur: 300, move: true, added: res.added }
     selected = null
+    if (res.removed.length && !res.added.length) sfx.loose()
     report()
   }
 
@@ -797,8 +939,7 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
       const h = emptyHoleAt(p)
       if (h >= 0) {
         const s = selected
-        sfx.place()
-        moveEnd(s.r, s.e, h, holePos(s.e === 0 ? ropes[s.r].a : ropes[s.r].b))
+        tryMove(s.r, s.e, h, holePos(s.e === 0 ? ropes[s.r].a : ropes[s.r].b))
       } else selected = null
     }
   }
@@ -818,12 +959,10 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
     if (!d.moved) return // a tap: the peg stays picked up, waiting for a hole
     const from = { x: d.x, y: d.y }
     const h = emptyHoleAt(from)
-    if (h >= 0) {
-      sfx.place()
-      moveEnd(d.r, d.e, h, from)
-    } else {
+    if (h >= 0) tryMove(d.r, d.e, h, from)
+    else {
       // fly back home without spending a move
-      anim = { r: d.r, e: d.e, from, t0: performance.now(), dur: 220 }
+      anim = { r: d.r, e: d.e, from, t0: performance.now(), dur: 220, move: false, added: [] }
       selected = null
     }
   }
@@ -836,6 +975,65 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
   canvas.addEventListener("pointercancel", onUp)
   canvas.addEventListener("pointerleave", onLeave)
 
+  /* ---------------- drawing the weave ---------------- */
+  /** bottom-to-top order that respects as many over/under pairs as possible (knots are cycles, so not all) */
+  const stackOrder = (ids: number[]) => {
+    const left = ids.slice()
+    const out: number[] = []
+    while (left.length) {
+      let bi = 0
+      let bs = Infinity
+      left.forEach((i, n) => {
+        // how many remaining ropes lie on top of i
+        let s = 0
+        for (const j of left) if (j !== i && over[pairKey(i, j)] === j) s++
+        if (s < bs) {
+          bs = s
+          bi = n
+        }
+      })
+      out.push(left.splice(bi, 1)[0])
+    }
+    return out
+  }
+
+  const ropeEnds = (i: number, dy = 0): [Pt, Pt] => {
+    const p = endPos(i, 0)
+    const q = endPos(i, 1)
+    return [
+      { x: p.x, y: p.y + dy },
+      { x: q.x, y: q.y + dy },
+    ]
+  }
+
+  function drawPin(x: number, y: number, s: number, glow: number) {
+    if (glow > 0) {
+      ctx.fillStyle = `rgba(230,40,40,${0.22 * glow})`
+      ctx.beginPath()
+      ctx.arc(x, y, s * 2.4, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    // short steel shaft going into the rope
+    ctx.strokeStyle = "rgba(200,205,215,0.95)"
+    ctx.lineWidth = Math.max(1, s * 0.32)
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(x + s * 1.1, y + s * 1.3)
+    ctx.stroke()
+    const g = ctx.createRadialGradient(x - s * 0.35, y - s * 0.4, s * 0.1, x, y, s)
+    g.addColorStop(0, "#ff8a7a")
+    g.addColorStop(0.5, "#d62828")
+    g.addColorStop(1, "#7d0d0d")
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.arc(x, y, s, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = "rgba(255,255,255,0.8)"
+    ctx.beginPath()
+    ctx.arc(x - s * 0.35, y - s * 0.38, s * 0.28, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
   /* ---------------- frame ---------------- */
   let raf = 0
   const frame = () => {
@@ -844,9 +1042,14 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
     const now = performance.now()
     // finish animations
     if (anim && now - anim.t0 >= anim.dur) {
-      const wasMove = history.length > 0
+      const a = anim
       anim = null
-      if (wasMove) settle()
+      if (a.move) {
+        // the moved rope lands: every rope it swept across now lies on top of it — knots tighten
+        a.added.forEach((j) => addFx("tight", crossPt(a.r, j), 620))
+        if (a.added.length) sfx.tight()
+        settle()
+      }
     }
     let goneNow = false
     ropes.forEach((r) => {
@@ -856,14 +1059,13 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
       }
     })
     if (goneNow) {
-      report()
       if (!solved && ropes.every((r) => r.state === "gone")) {
         solved = true
         sfx.win()
         celebrate()
         report()
         setTimeout(() => !destroyed && hooks.onSolved(moves), 650)
-      }
+      } else settle()
     }
 
     ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -871,57 +1073,208 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
     if (boardCache) ctx.drawImage(boardCache, 0, 0)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-    const order = ropes.map((r, i) => i).filter((i) => ropes[i].state !== "gone").sort((a, b) => ropes[a].z - ropes[b].z)
-    const lifted: { i: number; e: End }[] = []
-    // resting pegs of ropes under the stack sit below the ropes that run over their hole area only marginally; draw pegs after ropes
-    for (const i of order) {
-      const r = ropes[i]
-      let alpha = 1
-      let lift = 0
-      let dy = 0
-      if (r.state === "freeing") {
-        const k = Math.min(1, (now - r.t0) / 750)
-        alpha = 1 - k * k
-        lift = k
-        dy = -k * R * 0.14
-      }
-      const p = endPos(i, 0)
-      const q = endPos(i, 1)
-      drawRope({ x: p.x, y: p.y + dy }, { x: q.x, y: q.y + dy }, r.color, alpha, lift)
-    }
-    // crossing pins
     const pulse = 0.5 + 0.5 * Math.sin(now / 260)
-    for (let i = 0; i < ropes.length; i++)
-      for (let j = i + 1; j < ropes.length; j++) {
-        const A = ropes[i]
-        const B = ropes[j]
-        if (A.state !== "on" || B.state !== "on" || !chordsCross(A.a, A.b, B.a, B.b)) continue
-        const p1 = endPos(i, 0)
-        const p2 = endPos(i, 1)
-        const p3 = endPos(j, 0)
-        const p4 = endPos(j, 1)
-        const den = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x)
-        if (Math.abs(den) < 1e-6) continue
-        const t = ((p1.x - p3.x) * (p3.y - p4.y) - (p1.y - p3.y) * (p3.x - p4.x)) / den
-        if (t < 0 || t > 1) continue
-        const x = p1.x + t * (p2.x - p1.x)
-        const y = p1.y + t * (p2.y - p1.y)
-        const pr = Math.max(3, rw * 0.2)
-        ctx.fillStyle = `rgba(214,40,40,${0.18 + pulse * 0.15})`
+    const inHand = drag && drag.moved ? drag.r : -1
+    const onBoard = ropes.map((_, i) => i).filter((i) => ropes[i].state === "on" && i !== inHand)
+    const order = stackOrder(onBoard)
+    const rank = new Map(order.map((i, n) => [i, n]))
+
+    // 1. ropes lying on the board, bottom first
+    for (const i of order) {
+      const [p, q] = ropeEnds(i)
+      drawRope(p, q, ropes[i].color, 1, 0)
+    }
+    // 2. the weave: at every crossing redraw the ropes there so the one on top really is on top,
+    //    and the one underneath disappears beneath it in its shadow
+    const crossings: { top: number; under: number; pt: Pt }[] = []
+    for (const k in over) {
+      const [i, j] = k.split(",").map(Number)
+      if (ropes[i].state !== "on" || ropes[j].state !== "on" || i === inHand || j === inHand) continue
+      const pt = crossPt(i, j)
+      if (!pt) continue
+      const top = over[k]
+      crossings.push({ top, under: top === i ? j : i, pt })
+    }
+    for (const c of crossings) {
+      // the only pixels to fix are where the lower rope's body meets the top rope: clip to the lower rope,
+      // over a length that covers the overlap even for shallow crossings
+      const [ua, ub] = ropeEnds(c.under)
+      const [ta, tb] = ropeEnds(c.top)
+      const uang = Math.atan2(ub.y - ua.y, ub.x - ua.x)
+      const sinT = Math.abs(Math.sin(Math.atan2(tb.y - ta.y, tb.x - ta.x) - uang))
+      const patchR = Math.min(rw * 3.2, (rw * 0.6) / Math.max(sinT, 0.2) + rw * 0.5)
+      const near = order.filter((k) => {
+        const [p, q] = ropeEnds(k)
+        return distToSeg(c.pt, p, q) < patchR + rw * 0.6
+      })
+      near.sort((x, y) => rank.get(x)! - rank.get(y)!)
+      // the rope on top goes right after the one beneath it (if it isn't already above it)
+      const ti = near.indexOf(c.top)
+      const ui = near.indexOf(c.under)
+      if (ti >= 0 && ui >= 0 && ti < ui) {
+        near.splice(ti, 1)
+        near.splice(near.indexOf(c.under) + 1, 0, c.top)
+      }
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(c.pt.x, c.pt.y, patchR, 0, Math.PI * 2)
+      ctx.clip()
+      ctx.save()
+      ctx.translate(ua.x, ua.y)
+      ctx.rotate(uang)
+      ctx.beginPath()
+      ctx.rect(-1, -rw * 0.52, Math.hypot(ub.x - ua.x, ub.y - ua.y) + 2, rw * 1.04)
+      ctx.restore()
+      ctx.clip()
+      for (const k of near) {
+        const [p, q] = ropeEnds(k)
+        if (k === c.top) {
+          // the top rope's shadow and a pooled contact shadow fall only on the rope beneath it
+          const [a, b] = ropeEnds(c.under)
+          const ang = Math.atan2(b.y - a.y, b.x - a.x)
+          ctx.save()
+          ctx.translate(a.x, a.y)
+          ctx.rotate(ang)
+          ctx.beginPath()
+          ctx.rect(0, -rw / 2, Math.hypot(b.x - a.x, b.y - a.y), rw)
+          ctx.restore()
+          ctx.save()
+          ctx.clip()
+          drawRope(p, q, ropes[k].color, 1, 0.35)
+          ctx.translate(c.pt.x, c.pt.y)
+          ctx.rotate(ang)
+          const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, rw * 1.3)
+          sg.addColorStop(0, "rgba(35,18,4,0.5)")
+          sg.addColorStop(1, "rgba(35,18,4,0)")
+          ctx.fillStyle = sg
+          ctx.fillRect(-rw * 1.3, -rw * 0.5, rw * 2.6, rw)
+          ctx.restore()
+          drawRope(p, q, ropes[k].color, 1, 0.35, false)
+        } else drawRope(p, q, ropes[k].color, 1, 0, false)
+      }
+      ctx.restore()
+      // second pass over the top rope's own body near the crossing: clears any shadow the lower rope
+      // dropped on it in the first pass
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(c.pt.x, c.pt.y, patchR, 0, Math.PI * 2)
+      ctx.clip()
+      ctx.save()
+      ctx.translate(ta.x, ta.y)
+      ctx.rotate(Math.atan2(tb.y - ta.y, tb.x - ta.x))
+      ctx.beginPath()
+      ctx.rect(-1, -rw * 0.5, Math.hypot(tb.x - ta.x, tb.y - ta.y) + 2, rw)
+      ctx.restore()
+      ctx.clip()
+      for (const k of near) {
+        if (k === c.under) continue
+        const [p, q] = ropeEnds(k)
+        drawRope(p, q, ropes[k].color, 1, 0, false)
+      }
+      ctx.restore()
+    }
+    // 3. red pins: on the lower rope right beside each crossing — "this rope is pinned under here"
+    const sel = selected ? selected.r : inHand
+    const pinS = Math.max(2.3, rw * 0.17)
+    for (const c of crossings) {
+      const [a, b] = ropeEnds(c.under)
+      const [ta, tb] = ropeEnds(c.top)
+      const ux = b.x - a.x
+      const uy = b.y - a.y
+      const ul = Math.hypot(ux, uy) || 1
+      const tx = tb.x - ta.x
+      const ty = tb.y - ta.y
+      const tl = Math.hypot(tx, ty) || 1
+      const sin = Math.abs((ux * ty - uy * tx) / (ul * tl))
+      const d = (rw * 0.55) / Math.max(0.3, sin) + pinS * 1.1
+      // put the pin on the side of the crossing nearer the middle of the lower rope (away from its pegs)
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+      const dir = (mid.x - c.pt.x) * ux + (mid.y - c.pt.y) * uy >= 0 ? 1 : -1
+      const px = c.pt.x + (ux / ul) * d * dir
+      const py = c.pt.y + (uy / ul) * d * dir
+      const mine = sel === c.under
+      drawPin(px, py, pinS * (mine ? 1.45 + pulse * 0.2 : 1), mine ? 0.6 + pulse * 0.4 : 0)
+    }
+    // 4. ropes lifting away (free: nothing on top of them), glowing green
+    for (let i = 0; i < ropes.length; i++) {
+      const r = ropes[i]
+      if (r.state !== "freeing") continue
+      const k = Math.min(1, (now - r.t0) / 750)
+      const [p, q] = ropeEnds(i, -k * R * 0.14)
+      ctx.save()
+      ctx.globalAlpha = 1 - k * k
+      ctx.strokeStyle = "rgba(110,230,120,0.55)"
+      ctx.lineCap = "round"
+      ctx.lineWidth = rw * 1.9
+      ctx.shadowColor = "rgba(90,220,110,0.9)"
+      ctx.shadowBlur = rw * 1.2 * dpr
+      ctx.beginPath()
+      ctx.moveTo(p.x, p.y)
+      ctx.lineTo(q.x, q.y)
+      ctx.stroke()
+      ctx.restore()
+      drawRope(p, q, r.color, 1 - k * k, k)
+    }
+    // 5. the rope in hand rides above everything
+    if (inHand >= 0) {
+      const [p, q] = ropeEnds(inHand)
+      drawRope(p, q, ropes[inHand].color, 1, 0.8)
+    }
+    // 6. knot effects
+    for (let k = fx.length - 1; k >= 0; k--) {
+      const f = fx[k]
+      const t = (now - f.t0) / f.dur
+      if (t >= 1) {
+        fx.splice(k, 1)
+        continue
+      }
+      ctx.save()
+      if (f.kind === "tight") {
+        // a ring cinching in on the new knot
+        const rr = rw * (2.6 - 1.9 * easeInOut(t))
+        ctx.strokeStyle = `rgba(214,40,40,${0.9 * (1 - t)})`
+        ctx.lineWidth = 3
         ctx.beginPath()
-        ctx.arc(x, y, pr * (1.8 + pulse * 0.6), 0, Math.PI * 2)
-        ctx.fill()
-        ctx.fillStyle = "#d62828"
-        ctx.strokeStyle = "#fff6ea"
+        ctx.arc(f.x, f.y, rr, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.strokeStyle = `rgba(255,220,200,${0.6 * (1 - t)})`
         ctx.lineWidth = 1.5
+        for (let s = 0; s < 4; s++) {
+          const a = (s / 4) * Math.PI * 2 + t * 2
+          ctx.beginPath()
+          ctx.moveTo(f.x + Math.cos(a) * rr * 1.35, f.y + Math.sin(a) * rr * 1.35)
+          ctx.lineTo(f.x + Math.cos(a) * rr * 1.05, f.y + Math.sin(a) * rr * 1.05)
+          ctx.stroke()
+        }
+      } else if (f.kind === "loose") {
+        const rr = rw * (0.7 + 2.2 * t)
+        ctx.strokeStyle = `rgba(80,200,95,${0.85 * (1 - t)})`
+        ctx.lineWidth = 3
         ctx.beginPath()
-        ctx.arc(x, y, pr, 0, Math.PI * 2)
-        ctx.fill()
+        ctx.arc(f.x, f.y, rr, 0, Math.PI * 2)
+        ctx.stroke()
+      } else {
+        const on = Math.floor(t * 6) % 2 === 0
+        ctx.strokeStyle = `rgba(214,40,40,${on ? 0.95 : 0.35})`
+        ctx.lineWidth = 3
+        ctx.beginPath()
+        ctx.arc(f.x, f.y, rw * 1.3, 0, Math.PI * 2)
+        ctx.stroke()
+        const s = rw * 0.5
+        ctx.beginPath()
+        ctx.moveTo(f.x - s, f.y - s)
+        ctx.lineTo(f.x + s, f.y + s)
+        ctx.moveTo(f.x + s, f.y - s)
+        ctx.lineTo(f.x - s, f.y + s)
         ctx.stroke()
       }
-    // pegs
-    for (const i of order) {
+      ctx.restore()
+    }
+    // 7. pegs
+    const lifted: { i: number; e: End }[] = []
+    for (let i = 0; i < ropes.length; i++) {
       const r = ropes[i]
+      if (r.state === "gone") continue
       const fade = r.state === "freeing" ? Math.min(1, (now - r.t0) / 750) : 0
       for (const e of [0, 1] as End[]) {
         const l = endLift(i, e)
@@ -930,6 +1283,13 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
           continue
         }
         const p = endPos(i, e)
+        if (r.state === "freeing") {
+          ctx.strokeStyle = `rgba(90,220,110,${0.9 * (1 - fade)})`
+          ctx.lineWidth = 3
+          ctx.beginPath()
+          ctx.arc(p.x, p.y - fade * R * 0.14, rp * 1.25, 0, Math.PI * 2)
+          ctx.stroke()
+        }
         drawPeg({ x: p.x, y: p.y - fade * R * 0.14 }, fade, 1 - fade * fade)
       }
     }
@@ -937,9 +1297,10 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
       const p = endPos(i, e)
       const l = endLift(i, e)
       if (selected && selected.r === i && selected.e === e && !(drag && drag.moved)) {
-        // target ring around the picked-up peg
+        // target ring around the picked-up peg: red while the rope is pinned under something
+        const pinned = underOf(i)
         ctx.save()
-        ctx.strokeStyle = `rgba(80,210,90,${0.65 + pulse * 0.35})`
+        ctx.strokeStyle = pinned ? `rgba(230,90,60,${0.65 + pulse * 0.35})` : `rgba(80,210,90,${0.65 + pulse * 0.35})`
         ctx.lineWidth = 2.5
         ctx.setLineDash([6, 5])
         ctx.lineDashOffset = -now / 40
@@ -950,16 +1311,27 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
       }
       drawPeg(p, l)
     }
-    // empty holes glow while a peg is in hand
-    if (selected || (drag && drag.moved)) {
+    // 8. empty holes while a peg is in hand: warm glow where it can go, a red ring where the knot won't let it
+    const hand = drag && drag.moved ? { r: drag.r, e: drag.e } : selected
+    if (hand && ropes[hand.r]?.state === "on") {
+      const ch = chords()
       for (let h = 0; h < N; h++) {
         if (occupied(h)) continue
         const q = holePos(h)
-        ctx.strokeStyle = `rgba(255,236,170,${0.35 + pulse * 0.4})`
-        ctx.lineWidth = 2
+        const ok = knotBlockers(ch, over, hand.r, hand.e, h).length === 0
+        ctx.save()
+        if (ok) {
+          ctx.strokeStyle = `rgba(255,236,170,${0.45 + pulse * 0.45})`
+          ctx.lineWidth = 2.5
+        } else {
+          ctx.strokeStyle = "rgba(200,50,40,0.6)"
+          ctx.lineWidth = 2
+          ctx.setLineDash([3, 3])
+        }
         ctx.beginPath()
-        ctx.arc(q.x, q.y, rh * 1.25, 0, Math.PI * 2)
+        ctx.arc(q.x, q.y, rh * 1.3, 0, Math.PI * 2)
         ctx.stroke()
+        ctx.restore()
       }
     }
     // confetti
@@ -1001,14 +1373,15 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
     const L = KNOTS_LEVELS[levelIndex]
     N = L.holes
     const colors = levelColors(levelIndex, L.ropes.length)
-    ropes = L.ropes.map(([a, b], i) => ({ a, b, z: i, color: colors[i], state: "on" as const, t0: 0 }))
-    zTop = ropes.length
+    ropes = L.ropes.map(([a, b], i) => ({ a, b, color: colors[i], state: "on" as const, t0: 0 }))
+    over = levelOverMap(L)
     moves = 0
     history = []
     selected = null
     drag = null
     anim = null
     solved = false
+    fx.length = 0
     confetti.length = 0
     layout()
     report()
@@ -1028,9 +1401,10 @@ export function createKnots(canvas: HTMLCanvasElement, hooks: KnotsHooks): Knots
       const h = history.pop()
       if (!h) return
       ropes = h.ropes
+      over = h.over
       moves = h.moves
       selected = null
-      zTop = Math.max(...ropes.map((r) => r.z), ropes.length)
+      fx.length = 0
       report()
     },
     destroy: () => {

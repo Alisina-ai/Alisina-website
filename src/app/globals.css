@@ -191,3 +191,21 @@ body {
     filter: none;
   }
 }
+
+@keyframes knotUp {
+  0% { transform: scale(1); background-color: rgba(251, 246, 234, 0.9); }
+  25% { transform: scale(1.28) rotate(-6deg); background-color: #ffb3a8; }
+  50% { transform: scale(0.92) rotate(4deg); }
+  100% { transform: scale(1); background-color: rgba(251, 246, 234, 0.9); }
+}
+
+@keyframes knotDown {
+  0% { transform: scale(1); background-color: rgba(251, 246, 234, 0.9); }
+  35% { transform: scale(1.18); background-color: #bdf0b8; }
+  100% { transform: scale(1); background-color: rgba(251, 246, 234, 0.9); }
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
