@@ -20,7 +20,13 @@
     "close": "Close",
     "minimize": "Minimize",
     "maximize": "Maximize",
-    "shutdown": "Back to desk"
+    "shutdown": "Back to desk",
+    "search": "Search for apps",
+    "pinned": "Pinned",
+    "allApps": "All apps",
+    "recommended": "Recommended",
+    "noResults": "No apps match your search",
+    "power": "Power"
   },
   "apps": {
     "about": "About Me",

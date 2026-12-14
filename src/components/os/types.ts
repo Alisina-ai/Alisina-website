@@ -16,7 +16,7 @@ export interface WinState {
 
 /** Preferred window size (px) per app; clamped to the desktop size. */
 export const APP_SIZE: Record<AppId, { w: number; h: number }> = {
-  about: { w: 580, h: 630 },
+  about: { w: 580, h: 590 },
   certificate: { w: 740, h: 660 },
   partners: { w: 600, h: 500 },
   ugc: { w: 760, h: 540 },

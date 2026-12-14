@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useI18n } from "@/i18n/context"
-import { profile } from "@/config/site"
-import { AppIcon } from "./icons"
+import { profile, certificate } from "@/config/site"
+import { AppIcon, StartGlyph } from "./icons"
 import { APP_ORDER, APP_SIZE, type AppId, type WinState } from "./types"
 import { AboutApp } from "./apps/AboutApp"
 import { PartnersApp } from "./apps/PartnersApp"
@@ -12,9 +12,10 @@ import { VideoApp } from "./apps/VideoApp"
 import { ChatApp } from "./apps/ChatApp"
 import { ContactApp } from "./apps/ContactApp"
 import dynamic from "next/dynamic"
+import { ugcVideos } from "@/config/videos"
 
 // Games pull in three.js and their own scenes, so they load only when their window opens.
-const GameLoading = () => <div className="flex h-full items-center justify-center bg-[#0d0b24] font-pixel text-2xl text-white/80">Loading…</div>
+const GameLoading = () => <div className="flex h-full items-center justify-center bg-[#0d0b24] text-sm font-medium text-white/80">Loading…</div>
 const DriveApp = dynamic(() => import("./apps/DriveApp"), { ssr: false, loading: GameLoading })
 const RunApp = dynamic(() => import("./apps/RunApp"), { ssr: false, loading: GameLoading })
 
@@ -27,7 +28,7 @@ interface Props {
   onOpen3D?: () => void
 }
 
-const TASKBAR_H = 40
+const TASKBAR_H = 48
 
 export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
   const { t, dir, locale, toggleLocale } = useI18n()
@@ -41,6 +42,8 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
     return init
   })
   const [startOpen, setStartOpen] = useState(false)
+  const [query, setQuery] = useState("")
+  const [allApps, setAllApps] = useState(false)
   const [hintVisible, setHintVisible] = useState(true)
   const zTop = useRef(10)
   const booted = useRef(false)
@@ -51,7 +54,7 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
    *  Compact (phone) screens keep rows of up to 7. */
   const MAX_ICONS_PER_LINE = 7
   const iconCols = Math.max(1, Math.min(MAX_ICONS_PER_LINE, APP_ORDER.length, Math.floor((size.w - 16) / (compact ? 84 : 96)) || MAX_ICONS_PER_LINE))
-  const iconRowH = deskH < 640 ? 78 : 84
+  const iconRowH = deskH < 640 ? 80 : 94
   const iconRows = Math.max(1, Math.min(MAX_ICONS_PER_LINE, APP_ORDER.length, Math.floor((deskH - 16) / iconRowH) || MAX_ICONS_PER_LINE))
   const iconColsV = Math.ceil(APP_ORDER.length / iconRows)
   const iconsRight = 8 + iconColsV * 96
@@ -76,6 +79,12 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
     },
     [size.w, deskH, dir, compact, iconsRight],
   )
+
+  const toggleStart = () => {
+    setStartOpen((s) => !s)
+    setQuery("")
+    setAllApps(false)
+  }
 
   const open = useCallback(
     (id: AppId) => {
@@ -139,23 +148,43 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
     }
   }
 
+  const q = query.trim().toLowerCase()
+  const startApps = q ? APP_ORDER.filter((id) => t.apps[id].toLowerCase().includes(q) || id.includes(q)) : APP_ORDER
+  const allAppsSorted = [...APP_ORDER].sort((a, b) => t.apps[a].localeCompare(t.apps[b], locale))
+  const recommended: { id: AppId; sub: string }[] = [
+    { id: "certificate", sub: t.certificate.issuedShort },
+    { id: "chat", sub: profile.handle },
+    { id: "ugc", sub: `${ugcVideos.length} ${t.videos.count}` },
+    { id: "contact", sub: profile.email },
+  ]
+
   return (
     <div
       ref={rootRef}
       dir={dir}
-      className="os-root desktop-bg relative h-full w-full select-none overflow-hidden text-[#15121f]"
+      className="os-root w11 relative h-full w-full select-none overflow-hidden text-[#1b1b1b]"
       onPointerDown={() => startOpen && setStartOpen(false)}
     >
-      <div className="desktop-grid absolute inset-0" />
+      {/* Wallpaper: soft "bloom" built from blurred gradient petals (pure CSS) */}
+      <div className="w11-wallpaper absolute inset-0" aria-hidden>
+        <div className="w11-bloom">
+          <span className="petal p1" />
+          <span className="petal p2" />
+          <span className="petal p3" />
+          <span className="petal p4" />
+          <span className="petal p5" />
+          <span className="petal core" />
+        </div>
+      </div>
 
       {/* Wallpaper brand mark */}
-      <div className="pointer-events-none absolute bottom-[64px] end-6 flex flex-col items-end text-end opacity-90" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={profile.avatar} alt="" className="mb-2 h-20 w-20 border-2 border-[#15121f] shadow-[4px_4px_0_rgba(0,0,0,.4)] sm:h-24 sm:w-24" />
-        <div className="font-pixel text-5xl leading-none text-white/90 sm:text-6xl" style={{ textShadow: "3px 3px 0 #ff6a3d" }}>
-          ALISINA
+      <div className="pointer-events-none absolute end-6 flex items-center gap-3 text-end" style={{ bottom: TASKBAR_H + 20 }} aria-hidden>
+        <div className="flex flex-col items-end">
+          <div className="text-3xl font-semibold leading-none tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,40,120,.45)] sm:text-4xl">ALISINA</div>
+          <div className="mt-1 text-xs font-medium text-white/85 drop-shadow-[0_1px_4px_rgba(0,40,120,.5)] sm:text-sm">AI films · UGC · motion</div>
         </div>
-        <div className="font-pixel text-lg text-white/60">AI films · UGC · motion</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={profile.avatar} alt="" className="h-14 w-14 rounded-full border-2 border-white/80 object-cover shadow-[0_6px_20px_rgba(0,40,120,.35)] sm:h-16 sm:w-16" />
       </div>
 
       {/* Desktop icons */}
@@ -172,12 +201,12 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
           <div key={id} className="relative flex w-full justify-center">
             <button
               onClick={() => open(id)}
-              className={`group flex ${compact ? "w-full max-w-[92px]" : "w-[92px]"} flex-col items-center gap-1 rounded-none p-1.5 text-center focus:outline-none`}
+              className={`w11-icon group flex ${compact ? "w-full max-w-[92px]" : "w-[84px]"} flex-col items-center gap-1 rounded-[4px] border border-transparent px-1 pb-1.5 pt-2 text-center focus:outline-none`}
             >
-              <span className="drop-shadow-[2px_2px_0_rgba(0,0,0,.45)]">
-                <AppIcon id={id} size={compact ? 34 : deskH < 640 ? 34 : 40} />
+              <span className="drop-shadow-[0_2px_4px_rgba(0,30,90,.25)]">
+                <AppIcon id={id} size={compact ? 36 : deskH < 640 ? 36 : 40} />
               </span>
-              <span className="px-1 text-[12px] font-semibold leading-tight text-white [text-shadow:1px_1px_0_#000] group-hover:bg-[#241e6b] group-focus-visible:bg-[#241e6b] group-focus-visible:outline group-focus-visible:outline-1 group-focus-visible:outline-dotted group-focus-visible:outline-white">
+              <span className="line-clamp-2 px-0.5 text-[12px] font-normal leading-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,.7),0_0_8px_rgba(0,30,80,.45)]">
                 {t.apps[id]}
               </span>
             </button>
@@ -186,9 +215,9 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
       </nav>
 
       {hintVisible && !compact && (
-        <div className="bob pointer-events-none absolute z-[5000] whitespace-nowrap" style={{ top: 22, insetInlineStart: iconsRight + 4 }}>
-          <span className="relative block border-2 border-[#15121f] bg-[#ffcf3d] px-2 py-1 font-pixel text-xl text-[#15121f] shadow-[3px_3px_0_#15121f]">
-            {dir === "rtl" ? "→" : "←"} {t.os.startHere}
+        <div className="bob pointer-events-none absolute z-[5000] whitespace-nowrap" style={{ top: 24, insetInlineStart: iconsRight + 6 }}>
+          <span className="flex items-center gap-2 rounded-lg border border-black/5 bg-white/95 px-3 py-2 text-[13px] font-medium text-[#1b1b1b] shadow-[0_8px_24px_rgba(0,0,0,.18)] backdrop-blur">
+            <span className="text-[#005fb8]">{dir === "rtl" ? "→" : "←"}</span> {t.os.startHere}
           </span>
         </div>
       )}
@@ -223,97 +252,229 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
       {/* Start menu */}
       {startOpen && (
         <div
-          className="bevel-out absolute bottom-[40px] start-0 z-[9999] flex w-64"
+          className="w11-acrylic w11-start absolute z-[9999] flex flex-col overflow-hidden rounded-lg"
+          style={{
+            bottom: TASKBAR_H + (compact ? 6 : 12),
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: compact ? "calc(100% - 12px)" : Math.min(640, size.w - 24),
+            maxHeight: deskH - (compact ? 12 : 24),
+          }}
           onPointerDown={(e) => e.stopPropagation()}
           role="menu"
         >
-          <div className="flex w-8 items-end justify-center bg-gradient-to-t from-[#241e6b] to-[#6b3bd1] pb-2">
-            <span className="font-pixel text-xl text-white [writing-mode:vertical-rl] rotate-180">
-              ALISINA
-            </span>
+          <div className="px-6 pb-2 pt-6 sm:px-8">
+            <label className="w11-search flex h-9 items-center gap-2 rounded-full px-4">
+              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden className="shrink-0 text-[#5c5c5c]">
+                <circle cx="6.8" cy="6.8" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                <path d="M10.4 10.4L14 14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+              </svg>
+              <input
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && startApps[0]) open(startApps[0])
+                  if (e.key === "Escape") setStartOpen(false)
+                }}
+                placeholder={t.os.search}
+                aria-label={t.os.search}
+                className="min-w-0 flex-1 bg-transparent text-[13px] text-[#1b1b1b] outline-none placeholder:text-[#6b6b6b]"
+              />
+            </label>
           </div>
-          <div className="flex-1 p-1">
-            {APP_ORDER.map((id) => (
-              <button key={id} role="menuitem" onClick={() => open(id)} className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-sm hover:bg-[#241e6b] hover:text-white">
-                <AppIcon id={id} size={24} /> {t.apps[id]}
-              </button>
-            ))}
-            <div className="my-1 border-t border-[#8a8374] border-b-white" />
-            <button role="menuitem" onClick={() => { toggleLocale(); setStartOpen(false) }} className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-sm hover:bg-[#241e6b] hover:text-white">
-              <span className="w-6 text-center">🌐</span> {t.meta.switch}
-            </button>
-            {variant === "screen" && onExit && (
-              <button role="menuitem" onClick={onExit} className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-sm hover:bg-[#241e6b] hover:text-white">
-                <span className="w-6 text-center">⏻</span> {t.os.shutdown}
-              </button>
+
+          <div className="w11-scroll min-h-0 flex-1 overflow-y-auto px-6 pb-4 sm:px-8">
+            <div className="flex items-center justify-between py-3">
+              <span className="text-[14px] font-semibold">{q ? t.os.search : allApps ? t.os.allApps : t.os.pinned}</span>
+              {!q && (
+                <button className="w11-pill flex items-center gap-1 rounded px-2 py-1 text-[12px]" onClick={() => setAllApps((v) => !v)}>
+                  {allApps ? (dir === "rtl" ? "›" : "‹") : null} {allApps ? t.os.pinned : t.os.allApps} {allApps ? null : dir === "rtl" ? "‹" : "›"}
+                </button>
+              )}
+            </div>
+
+            {allApps && !q ? (
+              <div className="flex flex-col">
+                {allAppsSorted.map((id) => (
+                  <button key={id} role="menuitem" onClick={() => open(id)} className="w11-item flex items-center gap-3 rounded px-3 py-1.5 text-start text-[13px]">
+                    <AppIcon id={id} size={24} /> {t.apps[id]}
+                  </button>
+                ))}
+              </div>
+            ) : startApps.length ? (
+              <div className={`grid gap-y-1 ${compact ? "grid-cols-4" : "grid-cols-6"}`}>
+                {startApps.map((id) => (
+                  <button key={id} role="menuitem" onClick={() => open(id)} className="w11-item flex flex-col items-center gap-1.5 rounded px-1 pb-2 pt-3 text-center">
+                    <AppIcon id={id} size={32} />
+                    <span className="line-clamp-2 text-[12px] leading-tight">{t.apps[id]}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="py-6 text-center text-[13px] text-[#5c5c5c]">{t.os.noResults}</p>
             )}
-            {variant === "full" && onOpen3D && (
-              <button role="menuitem" onClick={onOpen3D} className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-sm hover:bg-[#241e6b] hover:text-white">
-                <span className="w-6 text-center">🖥</span> {t.os.view3d}
-              </button>
+
+            {!q && !allApps && (
+              <>
+                <div className="pb-2 pt-5 text-[14px] font-semibold">{t.os.recommended}</div>
+                <div className={`grid gap-1 ${compact ? "grid-cols-1" : "grid-cols-2"}`}>
+                  {recommended.map(({ id, sub }) => (
+                    <button key={id} role="menuitem" onClick={() => open(id)} className="w11-item flex min-w-0 items-center gap-3 rounded px-3 py-2 text-start">
+                      {id === "certificate" ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={certificate.thumb} alt="" className="h-8 w-8 shrink-0 rounded object-cover" />
+                      ) : (
+                        <AppIcon id={id} size={32} />
+                      )}
+                      <span className="min-w-0">
+                        <span className="block truncate text-[12.5px] font-medium">{t.apps[id]}</span>
+                        <span className="block truncate text-[11.5px] text-[#5c5c5c]" dir="auto">{sub}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
+          </div>
+
+          <div className="flex h-16 shrink-0 items-center gap-2 border-t border-black/[.07] bg-black/[.03] px-6 sm:px-10">
+            <div className="flex min-w-0 items-center gap-3 rounded px-2 py-1.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={profile.avatar} alt="" className="h-8 w-8 rounded-full object-cover" />
+              <span className="truncate text-[12.5px] font-medium">{profile.fullName}</span>
+            </div>
+            <div className="ms-auto flex items-center gap-1">
+              <button role="menuitem" title={t.meta.switch} aria-label={t.meta.switch} onClick={() => { toggleLocale(); setStartOpen(false) }} className="w11-pill flex h-9 items-center gap-2 rounded px-3 text-[12.5px]">
+                <GlobeGlyph /> {t.meta.switch}
+              </button>
+              {variant === "screen" && onExit && (
+                <button role="menuitem" title={t.os.shutdown} aria-label={t.os.shutdown} onClick={onExit} className="w11-pill flex h-9 w-9 items-center justify-center rounded">
+                  <PowerGlyph />
+                </button>
+              )}
+              {variant === "full" && onOpen3D && (
+                <button role="menuitem" title={t.os.view3d} aria-label={t.os.view3d} onClick={onOpen3D} className="w11-pill flex h-9 items-center gap-2 rounded px-3 text-[12.5px]">
+                  <DeskGlyph /> {t.os.view3d}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {/* Taskbar */}
-      <div className="bevel-out absolute inset-x-0 bottom-0 z-[9998] flex items-center gap-1 px-1" style={{ height: TASKBAR_H }} onPointerDown={(e) => e.stopPropagation()}>
-        <button
-          className="win-btn flex h-[30px] items-center gap-1.5 px-2 font-bold"
-          data-pressed={startOpen}
-          onClick={() => setStartOpen((s) => !s)}
-          aria-haspopup="menu"
-          aria-expanded={startOpen}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={profile.avatar} alt="" className="h-5 w-5" />
-          {t.os.start}
-        </button>
-        <div className="mx-1 h-[28px] w-px bg-[#8a8374] shadow-[1px_0_0_#fff]" />
-        <div className="flex min-w-0 flex-1 gap-1 overflow-hidden">
-          {APP_ORDER.filter((id) => wins[id].open).map((id) => (
-            <button
-              key={id}
-              className="win-btn flex h-[30px] min-w-0 max-w-[170px] items-center gap-1.5 px-2 text-[1rem]"
-              data-pressed={topId === id && !wins[id].minimized}
-              onClick={() => (topId === id && !wins[id].minimized ? minimize(id) : open(id))}
-            >
-              <AppIcon id={id} size={18} />
-              <span className="truncate">{t.apps[id]}</span>
+      <div
+        className="w11-acrylic w11-taskbar absolute inset-x-0 bottom-0 z-[9998] flex items-center px-2"
+        style={{ height: TASKBAR_H }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <div className={`flex min-w-0 items-center gap-[2px] overflow-hidden ${compact ? "flex-1" : "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"}`}>
+          <button
+            className="w11-tb flex h-10 w-10 shrink-0 items-center justify-center rounded"
+            data-pressed={startOpen}
+            onClick={toggleStart}
+            aria-haspopup="menu"
+            aria-expanded={startOpen}
+            aria-label={t.os.start}
+            title={t.os.start}
+          >
+            <StartGlyph size={22} />
+          </button>
+          {!compact && (
+            <button className="w11-tb flex h-10 w-10 shrink-0 items-center justify-center rounded" onClick={toggleStart} aria-label={t.os.search} title={t.os.search}>
+              <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden className="text-[#1b1b1b]">
+                <circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                <path d="M10.3 10.3L14 14" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+              </svg>
             </button>
-          ))}
-          {APP_ORDER.every((id) => !wins[id].open) && !compact && (
-            <span className="self-center truncate px-2 font-pixel text-lg text-[#4a4538]">{t.os.welcome}</span>
           )}
+          {(compact ? APP_ORDER.filter((id) => wins[id].open) : APP_ORDER).map((id) => {
+            const isOpen = wins[id].open
+            const isActive = topId === id && !wins[id].minimized
+            return (
+              <button
+                key={id}
+                className="w11-tb relative flex h-10 w-10 shrink-0 items-center justify-center rounded"
+                data-pressed={isActive}
+                title={t.apps[id]}
+                aria-label={t.apps[id]}
+                onClick={() => (isActive ? minimize(id) : open(id))}
+              >
+                <AppIcon id={id} size={24} />
+                {isOpen && <span className={`absolute bottom-[2px] left-1/2 h-[3px] -translate-x-1/2 rounded-full transition-all ${isActive ? "w-4 bg-[#005fb8]" : "w-1.5 bg-[#8a8a8a]"}`} />}
+              </button>
+            )
+          })}
         </div>
-        <button className="win-btn h-[30px] px-2 text-[1rem]" onClick={toggleLocale} aria-label="Switch language">
-          {locale === "en" ? "FA" : "EN"}
-        </button>
-        {variant === "screen" && onExit && (
-          <button className="win-btn h-[30px] px-2 text-[1rem]" onClick={onExit}>
-            ⏏ {compact ? "" : t.os.back}
+        <div className="ms-auto flex shrink-0 items-center gap-[2px]">
+          <button className="w11-tb flex h-10 items-center rounded px-2 text-[12px] font-medium leading-tight" onClick={toggleLocale} aria-label="Switch language" title={t.meta.switch}>
+            {locale === "en" ? "ENG" : "فا"}
           </button>
-        )}
-        {variant === "full" && onOpen3D && (
-          <button className="win-btn h-[30px] px-2 text-[1rem]" onClick={onOpen3D}>
-            🖥 {compact ? "" : t.os.view3d}
-          </button>
-        )}
-        <Clock />
+          {variant === "screen" && onExit && (
+            <button className="w11-tb flex h-10 items-center gap-1.5 rounded px-2 text-[12px]" onClick={onExit} title={t.os.back} aria-label={t.os.back}>
+              <PowerGlyph /> {compact ? "" : t.os.back}
+            </button>
+          )}
+          {variant === "full" && onOpen3D && (
+            <button className="w11-tb flex h-10 items-center gap-1.5 rounded px-2 text-[12px]" onClick={onOpen3D} title={t.os.view3d} aria-label={t.os.view3d}>
+              <DeskGlyph /> {compact ? "" : t.os.view3d}
+            </button>
+          )}
+          <Clock locale={locale} />
+        </div>
       </div>
     </div>
   )
 }
 
-function Clock() {
-  const [now, setNow] = useState<string>("")
+function GlobeGlyph() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.1">
+      <circle cx="8" cy="8" r="6.3" />
+      <ellipse cx="8" cy="8" rx="2.8" ry="6.3" />
+      <path d="M1.9 6h12.2M1.9 10h12.2" />
+    </svg>
+  )
+}
+function PowerGlyph() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
+      <path d="M8 1.8v6" />
+      <path d="M4.6 4a5.4 5.4 0 106.8 0" />
+    </svg>
+  )
+}
+function DeskGlyph() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
+      <rect x="1.8" y="2.5" width="12.4" height="8.5" rx="1.2" />
+      <path d="M6 14h4M8 11v3" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function Clock({ locale }: { locale: string }) {
+  const [now, setNow] = useState<{ time: string; date: string }>({ time: "", date: "" })
   useEffect(() => {
-    const tick = () => setNow(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))
+    const loc = locale === "fa" ? "fa-IR" : "en-US"
+    const tick = () => {
+      const d = new Date()
+      setNow({
+        time: d.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" }),
+        date: d.toLocaleDateString(loc, { month: "numeric", day: "numeric", year: "numeric" }),
+      })
+    }
     tick()
     const id = setInterval(tick, 15_000)
     return () => clearInterval(id)
-  }, [])
-  return <div className="bevel-in hidden h-[28px] items-center px-3 font-pixel text-lg sm:flex" suppressHydrationWarning>{now}</div>
+  }, [locale])
+  return (
+    <div className="w11-tb hidden h-10 flex-col items-end justify-center rounded px-2 text-end text-[12px] leading-[1.25] sm:flex" suppressHydrationWarning>
+      <span>{now.time}</span>
+      <span>{now.date}</span>
+    </div>
+  )
 }
 
 interface WindowProps {
@@ -339,18 +500,20 @@ function Window({ win, title, active, maximized, hidden, deskH, canMaximize, lab
   const style = maximized
     ? { left: 0, top: 0, width: "100%", height: deskH, zIndex: win.z + 10 }
     : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z + 10 }
+  const game = win.id === "drive" || win.id === "run"
 
   return (
     <section
       role="dialog"
       aria-label={title}
-      className="bevel-out absolute flex flex-col p-[3px] animate-[winIn_.18s_ease-out]"
+      className="w11-window absolute flex flex-col overflow-hidden animate-[winIn_.18s_ease-out]"
+      data-active={active}
+      data-max={maximized}
       style={{ ...style, display: hidden ? "none" : "flex" }}
       onPointerDown={onFocus}
     >
       <header
-        className="titlebar flex h-7 shrink-0 cursor-default items-center gap-2 ps-2 pe-[2px] touch-none"
-        data-active={active}
+        className="w11-titlebar flex h-8 shrink-0 cursor-default items-center gap-2 ps-3 touch-none"
         onDoubleClick={() => canMaximize && onToggleMax()}
         onPointerDown={(e) => {
           if (maximized || (e.target as HTMLElement).closest("button")) return
@@ -364,16 +527,32 @@ function Window({ win, title, active, maximized, hidden, deskH, canMaximize, lab
         onPointerUp={() => (drag.current = null)}
         onPointerCancel={() => (drag.current = null)}
       >
-        <span className="truncate font-pixel text-xl leading-none">{title}</span>
-        <div className="ms-auto flex gap-[2px]">
-          <button className="win-btn h-[22px] w-[24px] text-base" aria-label={labels.minimize} onClick={onMinimize}>_</button>
+        <AppIcon id={win.id} size={16} />
+        <span className="truncate text-[12px] leading-none">{title}</span>
+        <div className="ms-auto flex h-full" dir="ltr">
+          <button className="w11-cap" aria-label={labels.minimize} onClick={onMinimize}>
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d="M0 5.5h10" stroke="currentColor" strokeWidth="1" /></svg>
+          </button>
           {canMaximize && (
-            <button className="win-btn h-[22px] w-[24px] text-base" aria-label={labels.maximize} onClick={onToggleMax}>□</button>
+            <button className="w11-cap" aria-label={labels.maximize} onClick={onToggleMax}>
+              {maximized ? (
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden fill="none" stroke="currentColor" strokeWidth="1">
+                  <rect x="0.5" y="2.5" width="7" height="7" rx="1.2" />
+                  <path d="M2.5 2.5V1.7c0-.7.5-1.2 1.2-1.2h4.6c.7 0 1.2.5 1.2 1.2v4.6c0 .7-.5 1.2-1.2 1.2h-.8" />
+                </svg>
+              ) : (
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden fill="none" stroke="currentColor" strokeWidth="1">
+                  <rect x="0.5" y="0.5" width="9" height="9" rx="1.5" />
+                </svg>
+              )}
+            </button>
           )}
-          <button className="win-btn h-[22px] w-[24px] text-base" aria-label={labels.close} onClick={onClose}>✕</button>
+          <button className="w11-cap w11-close" aria-label={labels.close} onClick={onClose}>
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" stroke="currentColor" strokeWidth="1" /></svg>
+          </button>
         </div>
       </header>
-      <div className={`min-h-0 flex-1 ${win.id === "drive" || win.id === "run" ? "overflow-hidden bg-[#0d0b24]" : "os-scroll overflow-auto bg-[#ece7da] select-text"}`}>{children}</div>
+      <div className={`min-h-0 flex-1 ${game ? "overflow-hidden bg-[#0d0b24]" : "os-app w11-scroll overflow-auto bg-[#f9f9f9] select-text"}`}>{children}</div>
     </section>
   )
 }

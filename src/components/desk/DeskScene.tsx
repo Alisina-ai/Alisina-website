@@ -107,59 +107,120 @@ export default function DeskScene({ phase, onRequestEnter, onZoomInDone, onZoomO
       const g = screenCanvas.getContext("2d")!
       const W = screenCanvas.width
       const H = screenCanvas.height
-      const grad = g.createLinearGradient(0, 0, W, H)
-      grad.addColorStop(0, "#221b5a")
-      grad.addColorStop(0.55, "#15123a")
-      grad.addColorStop(1, "#0d0b24")
+      // Windows 11-style preview of the desktop (matches the HTML shell on the win11-test branch)
+      const rr = (x: number, y: number, w: number, h: number, r: number) => {
+        g.beginPath()
+        g.roundRect(x, y, w, h, r)
+      }
+      const grad = g.createLinearGradient(0, 0, W * 0.6, H)
+      grad.addColorStop(0, "#6f9ee0")
+      grad.addColorStop(0.35, "#8fb7ea")
+      grad.addColorStop(0.7, "#4f86d8")
+      grad.addColorStop(1, "#1849a8")
       g.fillStyle = grad
       g.fillRect(0, 0, W, H)
-      const glow = g.createRadialGradient(W * 0.78, H * 0.18, 10, W * 0.78, H * 0.18, 520)
-      glow.addColorStop(0, "rgba(255,106,61,0.35)")
-      glow.addColorStop(1, "rgba(255,106,61,0)")
-      g.fillStyle = glow
+      // bloom petals
+      g.save()
+      g.filter = "blur(10px)"
+      const cx = W / 2
+      const cy = H * 0.72
+      ;[-62, -30, 0, 30, 62].forEach((deg, i) => {
+        g.save()
+        g.translate(cx, cy)
+        g.rotate((deg * Math.PI) / 180)
+        const pg = g.createLinearGradient(0, -420, 0, 0)
+        pg.addColorStop(0, "rgba(175,218,255,0.95)")
+        pg.addColorStop(0.5, "rgba(50,130,240,0.95)")
+        pg.addColorStop(1, "rgba(6,52,180,0.98)")
+        g.globalAlpha = i === 0 || i === 4 ? 0.75 : 0.92
+        g.fillStyle = pg
+        g.beginPath()
+        g.ellipse(0, -210, 120, 220, 0, 0, Math.PI * 2)
+        g.fill()
+        g.restore()
+      })
+      const core = g.createRadialGradient(cx, cy - 20, 10, cx, cy - 20, 180)
+      core.addColorStop(0, "rgba(225,242,255,0.95)")
+      core.addColorStop(1, "rgba(60,140,240,0)")
+      g.globalAlpha = 1
+      g.fillStyle = core
       g.fillRect(0, 0, W, H)
-      g.strokeStyle = "rgba(255,255,255,0.05)"
-      for (let x = 0; x < W; x += 32) g.strokeRect(x, 0, 0.5, H)
-      for (let y = 0; y < H; y += 32) g.strokeRect(0, y, W, 0.5)
-      // desktop icons
-      const colors = ["#fffdf6", "#ffcf3d", "#ff6a3d", "#241e6b", "#ffcf3d", "#ff6a3d", "#241e6b", "#39d0ff", "#fffdf6"]
+      g.restore()
+      // desktop icons (fluent tiles, 7 per column)
+      const colors = ["#2b8de0", "#f2f5f9", "#f7b733", "#ef5a3c", "#6a55e8", "#f4c04e", "#e8553a", "#2b3ea8", "#3fa7f0", "#1f7fd6"]
       colors.forEach((c, i) => {
-        const y = 22 + i * 74
-        g.fillStyle = "#15121f"
-        g.fillRect(36, y, 44, 40)
+        const col = Math.floor(i / 7)
+        const x = 34 + col * 96
+        const y = 26 + (i % 7) * 84
         g.fillStyle = c
-        g.fillRect(39, y + 3, 38, 34)
-        g.fillStyle = "rgba(255,255,255,0.85)"
-        g.fillRect(28, y + 47, 60, 7)
+        rr(x, y, 44, 40, 8)
+        g.fill()
+        g.fillStyle = "rgba(255,255,255,0.9)"
+        rr(x - 6, y + 50, 56, 7, 3.5)
+        g.fill()
       })
       // brand
-      if (avatarImg.complete && avatarImg.naturalWidth) g.drawImage(avatarImg, W - 230, H - 330, 150, 150)
-      g.font = "bold 92px monospace"
       g.textAlign = "right"
-      g.fillStyle = "#ff6a3d"
-      g.fillText("ALISINA", W - 64 + 5, H - 110 + 5)
+      g.font = "600 84px system-ui, sans-serif"
       g.fillStyle = "#ffffff"
-      g.fillText("ALISINA", W - 64, H - 110)
-      g.font = "32px monospace"
-      g.fillStyle = "rgba(255,255,255,0.7)"
-      g.fillText("AI films · UGC · motion", W - 64, H - 70)
-      // call to action
+      g.shadowColor = "rgba(0,40,120,0.45)"
+      g.shadowBlur = 16
+      g.fillText("ALISINA", W - 210, H - 128)
+      g.font = "500 28px system-ui, sans-serif"
+      g.fillStyle = "rgba(255,255,255,0.88)"
+      g.fillText("AI films · UGC · motion", W - 210, H - 88)
+      g.shadowBlur = 0
+      if (avatarImg.complete && avatarImg.naturalWidth) {
+        g.save()
+        g.beginPath()
+        g.arc(W - 120, H - 140, 70, 0, Math.PI * 2)
+        g.clip()
+        g.drawImage(avatarImg, W - 190, H - 210, 140, 140)
+        g.restore()
+        g.strokeStyle = "rgba(255,255,255,0.85)"
+        g.lineWidth = 5
+        g.beginPath()
+        g.arc(W - 120, H - 140, 70, 0, Math.PI * 2)
+        g.stroke()
+      }
+      // call to action: a Fluent "teaching tip" card
       g.textAlign = "center"
-      g.fillStyle = "#ffcf3d"
-      g.fillRect(W / 2 - 230, H / 2 - 60, 460, 96)
-      g.fillStyle = "#15121f"
-      g.fillRect(W / 2 - 230, H / 2 + 36, 460, 6)
-      g.font = "bold 44px monospace"
-      g.fillText(blinkOn ? "▶ CLICK TO START" : "  CLICK TO START", W / 2, H / 2 + 4)
-      // taskbar
-      g.fillStyle = "#dcd6c8"
-      g.fillRect(0, H - 44, W, 44)
-      g.fillStyle = "#fffdf6"
-      g.fillRect(0, H - 44, W, 2)
-      g.fillStyle = "#15121f"
-      g.font = "bold 26px monospace"
-      g.textAlign = "left"
-      g.fillText("■ Start", 14, H - 13)
+      g.shadowColor = "rgba(0,0,0,0.25)"
+      g.shadowBlur = 30
+      g.shadowOffsetY = 10
+      g.fillStyle = "rgba(255,255,255,0.96)"
+      rr(W / 2 - 240, H / 2 - 70, 480, 104, 18)
+      g.fill()
+      g.shadowBlur = 0
+      g.shadowOffsetY = 0
+      g.fillStyle = "#005fb8"
+      g.font = "600 42px system-ui, sans-serif"
+      g.fillText(blinkOn ? "▶  Click to start" : "    Click to start", W / 2, H / 2 - 4)
+      // taskbar (acrylic, centred icons)
+      g.fillStyle = "rgba(236,240,247,0.92)"
+      g.fillRect(0, H - 56, W, 56)
+      g.fillStyle = "rgba(255,255,255,0.7)"
+      g.fillRect(0, H - 56, W, 1.5)
+      const tb = ["#1f7fd6", "#2b8de0", "#f2f5f9", "#f7b733", "#ef5a3c", "#6a55e8", "#f4c04e", "#e8553a"]
+      const startX = W / 2 - (tb.length * 46) / 2
+      tb.forEach((c, i) => {
+        const x = startX + i * 46 + 8
+        if (i === 0) {
+          g.fillStyle = "#1a86e0"
+          for (let k = 0; k < 4; k++) {
+            rr(x + (k % 2) * 15, H - 44 + Math.floor(k / 2) * 15, 13, 13, 2.5)
+            g.fill()
+          }
+        } else {
+          g.fillStyle = c
+          rr(x, H - 44, 28, 28, 6)
+          g.fill()
+        }
+      })
+      g.fillStyle = "#1b1b1b"
+      g.font = "500 20px system-ui, sans-serif"
+      g.textAlign = "right"
+      g.fillText("ENG", W - 120, H - 21)
       screenTex.needsUpdate = true
     }
     // While the HTML OS sits on the glass, the 3D screen is a plain dark CRT so only one desktop shows.

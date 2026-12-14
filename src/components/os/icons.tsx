@@ -1,115 +1,145 @@
+import { useId } from "react"
 import type { AppId } from "./types"
 
-/** Small hand-drawn "pixel" icons, 32×32 grid. */
+/** Fluent-style app icons (Windows 11 look): soft gradients, rounded shapes, 32×32 grid. */
 export function AppIcon({ id, size = 40 }: { id: AppId; size?: number }) {
-  const common = { width: size, height: size, viewBox: "0 0 32 32", shapeRendering: "crispEdges" as const, "aria-hidden": true }
+  const uid = useId().replace(/:/g, "")
+  const g = (n: string) => `${uid}-${n}`
+  const u = (n: string) => `url(#${g(n)})`
+  const common = { width: size, height: size, viewBox: "0 0 32 32", "aria-hidden": true }
+  const lin = (n: string, a: string, b: string, x2 = 0, y2 = 1) => (
+    <linearGradient id={g(n)} x1="0" y1="0" x2={x2} y2={y2}>
+      <stop offset="0" stopColor={a} />
+      <stop offset="1" stopColor={b} />
+    </linearGradient>
+  )
   switch (id) {
     case "about":
       return (
         <svg {...common}>
-          <rect x="3" y="5" width="26" height="22" fill="#fffdf6" stroke="#15121f" strokeWidth="2" />
-          <rect x="3" y="5" width="26" height="5" fill="#6b3bd1" />
-          <circle cx="12" cy="18" r="4" fill="#1e2440" />
-          <rect x="8" y="22" width="8" height="3" fill="#1e2440" />
-          <rect x="11" y="17" width="2" height="2" fill="#39d0ff" />
-          <rect x="18" y="15" width="8" height="2" fill="#15121f" />
-          <rect x="18" y="19" width="6" height="2" fill="#8a8374" />
-          <rect x="18" y="23" width="7" height="2" fill="#8a8374" />
+          <defs>{lin("a", "#4cc2ff", "#0067c0", 1, 1)}{lin("b", "#ffffff", "#e3edf7")}</defs>
+          <rect x="3" y="5" width="26" height="22" rx="4" fill={u("a")} />
+          <rect x="5.5" y="7.5" width="21" height="17" rx="2.5" fill={u("b")} />
+          <circle cx="12" cy="14" r="3.2" fill="#0067c0" />
+          <path d="M6.8 22.5c.6-3 2.7-4.6 5.2-4.6s4.6 1.6 5.2 4.6z" fill="#0067c0" />
+          <rect x="19" y="12" width="5.5" height="1.8" rx=".9" fill="#2b5c8f" />
+          <rect x="19" y="15.6" width="4.2" height="1.8" rx=".9" fill="#8fb1d3" />
+          <rect x="19" y="19.2" width="5" height="1.8" rx=".9" fill="#8fb1d3" />
         </svg>
       )
     case "certificate":
       return (
         <svg {...common}>
-          <rect x="2" y="5" width="28" height="19" fill="#fffdf6" stroke="#15121f" strokeWidth="2" />
-          <rect x="5" y="8" width="22" height="13" fill="#c6f00f" />
-          <rect x="8" y="11" width="11" height="2" fill="#15121f" />
-          <rect x="8" y="15" width="8" height="2" fill="#4a4538" />
-          <polygon points="20,20 20,30 23,27 26,30 26,20" fill="#ff6a3d" stroke="#15121f" strokeWidth="1.5" />
-          <circle cx="23" cy="18" r="4" fill="#ffcf3d" stroke="#15121f" strokeWidth="2" />
-          <rect x="22" y="17" width="2" height="2" fill="#15121f" />
+          <defs>{lin("a", "#ffffff", "#e8eef5")}{lin("b", "#ffd86b", "#f2a91c", 1, 1)}{lin("c", "#ff8a5c", "#e0472b")}</defs>
+          <rect x="2.5" y="5" width="27" height="19" rx="3" fill={u("a")} stroke="#c3cfdc" />
+          <rect x="6" y="9" width="12" height="1.8" rx=".9" fill="#5b6b7d" />
+          <rect x="6" y="12.6" width="9" height="1.6" rx=".8" fill="#a7b4c2" />
+          <rect x="6" y="15.8" width="7" height="1.6" rx=".8" fill="#a7b4c2" />
+          <path d="M20 20v9l3-2 3 2v-9z" fill={u("c")} />
+          <circle cx="23" cy="18" r="5" fill={u("b")} />
+          <path d="M20.8 18l1.5 1.5 3-3" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )
     case "partners":
       return (
         <svg {...common}>
-          <polygon points="16,2 20,11 30,12 22,19 25,29 16,24 7,29 10,19 2,12 12,11" fill="#ffcf3d" stroke="#15121f" strokeWidth="2" />
-          <circle cx="16" cy="16" r="4" fill="#ff6a3d" />
+          <defs>{lin("a", "#ffe17a", "#f7a823", 1, 1)}</defs>
+          <path d="M16 3.5l3.6 7.6 8.2 1-6 5.7 1.6 8.2L16 22l-7.4 4 1.6-8.2-6-5.7 8.2-1z" fill={u("a")} stroke="#e08a00" strokeWidth=".8" strokeLinejoin="round" />
+          <path d="M16 8.5l2.1 4.5 4.8.6" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="1.2" strokeLinecap="round" />
         </svg>
       )
     case "ugc":
       return (
         <svg {...common}>
-          <rect x="2" y="8" width="20" height="16" fill="#ff6a3d" stroke="#15121f" strokeWidth="2" />
-          <polygon points="22,13 30,9 30,23 22,19" fill="#15121f" />
-          <circle cx="9" cy="16" r="3" fill="#fffdf6" />
-          <rect x="14" y="12" width="5" height="2" fill="#fffdf6" />
+          <defs>{lin("a", "#ff8a65", "#e8432a", 1, 1)}{lin("b", "#5a6a7c", "#2f3a46")}</defs>
+          <rect x="2.5" y="8" width="19.5" height="16" rx="4" fill={u("a")} />
+          <path d="M22 14l6.3-3.6c.7-.4 1.2 0 1.2.7v9.8c0 .7-.5 1.1-1.2.7L22 18z" fill={u("b")} />
+          <circle cx="8.5" cy="13" r="2" fill="#fff" fillOpacity=".9" />
         </svg>
       )
     case "motion":
       return (
         <svg {...common}>
-          <rect x="2" y="4" width="28" height="24" fill="#241e6b" stroke="#15121f" strokeWidth="2" />
-          <path d="M5 22 C 10 8, 16 8, 18 15 S 25 22, 28 9" stroke="#39d0ff" strokeWidth="2.5" fill="none" />
-          <rect x="16" y="13" width="4" height="4" fill="#ff6a3d" />
-          <rect x="5" y="20" width="4" height="4" fill="#ffcf3d" />
+          <defs>{lin("a", "#8b7dff", "#4a2fc9", 1, 1)}</defs>
+          <rect x="3" y="4" width="26" height="24" rx="5" fill={u("a")} />
+          <path d="M7 21c3-10 7-10 9-4s6 5 9-6" stroke="#7fe3ff" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          <circle cx="16" cy="17" r="2.2" fill="#ffb86b" />
+          <circle cx="7" cy="21" r="2" fill="#fff" />
+          <circle cx="25" cy="11" r="2" fill="#fff" />
         </svg>
       )
     case "clips":
       return (
         <svg {...common}>
-          <path d="M2 9 h11 l3 3 h14 v16 h-28 z" fill="#ffcf3d" stroke="#15121f" strokeWidth="2" />
-          <rect x="7" y="15" width="18" height="10" fill="#15121f" />
-          <rect x="9" y="16" width="2" height="2" fill="#fffdf6" />
-          <rect x="9" y="22" width="2" height="2" fill="#fffdf6" />
-          <rect x="21" y="16" width="2" height="2" fill="#fffdf6" />
-          <rect x="21" y="22" width="2" height="2" fill="#fffdf6" />
-          <polygon points="14,17 19,20 14,23" fill="#ff6a3d" />
+          <defs>{lin("a", "#ffd56a", "#f0a92e")}{lin("b", "#ffe9a8", "#ffc94a")}</defs>
+          <path d="M3 9a2 2 0 012-2h7l3 3h12a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2z" fill={u("a")} />
+          <rect x="3" y="12" width="26" height="16" rx="2" fill={u("b")} />
+          <rect x="9" y="15" width="14" height="10" rx="2" fill="#2f3a46" />
+          <path d="M14.5 17.5v5l4.2-2.5z" fill="#fff" />
         </svg>
       )
     case "drive":
       return (
         <svg {...common}>
-          <rect x="2" y="24" width="28" height="5" fill="#39d0ff" stroke="#15121f" strokeWidth="2" />
-          <path d="M5 21 v-5 l4 -6 h12 l4 6 h3 v5 z" fill="#ff6a3d" stroke="#15121f" strokeWidth="2" />
-          <rect x="11" y="12" width="9" height="4" fill="#bfefff" />
-          <circle cx="10" cy="22" r="3" fill="#15121f" />
-          <circle cx="23" cy="22" r="3" fill="#15121f" />
-          <rect x="26" y="17" width="2" height="2" fill="#ffcf3d" />
+          <defs>{lin("a", "#ff7a59", "#d93a24")}{lin("b", "#4cc2ff", "#0078d4")}</defs>
+          <rect x="2" y="25" width="28" height="3.5" rx="1.75" fill={u("b")} />
+          <path d="M4 20.5v-3.8c0-.6.2-1.1.6-1.5L9 10.5c.4-.4.9-.5 1.4-.5h10.4c.6 0 1.1.3 1.5.7l3.3 4.3h2c1.2 0 2.2 1 2.2 2.2v3.3z" fill={u("a")} />
+          <path d="M11 12h9l2.6 3.5H8.4z" fill="#d6f1ff" />
+          <circle cx="10" cy="21.5" r="3" fill="#2f3a46" /><circle cx="10" cy="21.5" r="1.2" fill="#c3cfdc" />
+          <circle cx="23" cy="21.5" r="3" fill="#2f3a46" /><circle cx="23" cy="21.5" r="1.2" fill="#c3cfdc" />
         </svg>
       )
     case "run":
       return (
         <svg {...common}>
-          <polygon points="4,30 12,6 20,6 28,30" fill="#241e6b" stroke="#15121f" strokeWidth="2" />
-          <line x1="16" y1="7" x2="16" y2="29" stroke="#ffcf3d" strokeWidth="1.5" strokeDasharray="3 3" />
-          <circle cx="16" cy="11" r="3" fill="#e8b38f" stroke="#15121f" strokeWidth="1.5" />
-          <rect x="13" y="14" width="6" height="7" fill="#ff6a3d" stroke="#15121f" strokeWidth="1.5" />
-          <line x1="14" y1="21" x2="11" y2="26" stroke="#15121f" strokeWidth="2" />
-          <line x1="18" y1="21" x2="21" y2="25" stroke="#15121f" strokeWidth="2" />
-          <circle cx="24" cy="17" r="2.5" fill="#ffcf3d" stroke="#15121f" strokeWidth="1" />
+          <defs>{lin("a", "#3a4fd0", "#1b2470")}{lin("b", "#ff8a65", "#e8432a")}</defs>
+          <path d="M5 29L12.5 5h7L27 29z" fill={u("a")} />
+          <path d="M16 7v21" stroke="#ffd56a" strokeWidth="1.4" strokeDasharray="2.5 2.5" />
+          <circle cx="16" cy="11" r="2.6" fill="#f2c4a0" />
+          <rect x="13.2" y="14" width="5.6" height="7" rx="2" fill={u("b")} />
+          <path d="M14.3 21l-2.6 4.5M17.7 21l2.6 4" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="24" cy="16" r="2.2" fill="#ffd56a" />
         </svg>
       )
     case "chat":
       return (
         <svg {...common}>
-          <rect x="2" y="4" width="22" height="16" fill="#fffdf6" stroke="#15121f" strokeWidth="2" />
-          <polygon points="6,20 12,20 6,26" fill="#15121f" />
-          <rect x="10" y="12" width="20" height="14" fill="#39d0ff" stroke="#15121f" strokeWidth="2" />
-          <rect x="14" y="17" width="3" height="3" fill="#15121f" />
-          <rect x="19" y="17" width="3" height="3" fill="#15121f" />
-          <rect x="24" y="17" width="3" height="3" fill="#15121f" />
-          <rect x="6" y="8" width="12" height="2" fill="#8a8374" />
+          <defs>{lin("a", "#ffffff", "#dfe8f2")}{lin("b", "#4cc2ff", "#0067c0", 1, 1)}</defs>
+          <path d="M4 5h16a2 2 0 012 2v10a2 2 0 01-2 2H10l-4.5 4v-4H4a2 2 0 01-2-2V7a2 2 0 012-2z" fill={u("a")} stroke="#b9c6d4" />
+          <path d="M13 12h15a2 2 0 012 2v10a2 2 0 01-2 2h-1v4l-4.5-4H13a2 2 0 01-2-2V14a2 2 0 012-2z" fill={u("b")} />
+          <circle cx="16.5" cy="19" r="1.4" fill="#fff" /><circle cx="20.5" cy="19" r="1.4" fill="#fff" /><circle cx="24.5" cy="19" r="1.4" fill="#fff" />
         </svg>
       )
     case "contact":
       return (
         <svg {...common}>
-          <rect x="2" y="7" width="28" height="19" fill="#fffdf6" stroke="#15121f" strokeWidth="2" />
-          <polyline points="3,8 16,18 29,8" fill="none" stroke="#15121f" strokeWidth="2" />
-          <rect x="22" y="3" width="8" height="8" fill="#ff6a3d" stroke="#15121f" strokeWidth="2" />
+          <defs>{lin("a", "#4cc2ff", "#0067c0", 1, 1)}{lin("b", "#ffffff", "#d7e6f5")}</defs>
+          <rect x="2.5" y="7" width="27" height="19" rx="3.5" fill={u("a")} />
+          <path d="M3.5 9.5L16 18.5l12.5-9" fill="none" stroke={u("b")} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )
   }
+}
+
+/** Generic Start glyph: four rounded tiles in a blue gradient. */
+export function StartGlyph({ size = 22 }: { size?: number }) {
+  const uid = useId().replace(/:/g, "")
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <defs>
+        <linearGradient id={`${uid}-s`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#52c6ff" />
+          <stop offset="1" stopColor="#0063c7" />
+        </linearGradient>
+      </defs>
+      <g fill={`url(#${uid}-s)`}>
+        <rect x="1.5" y="1.5" width="10" height="10" rx="1.6" />
+        <rect x="12.5" y="1.5" width="10" height="10" rx="1.6" />
+        <rect x="1.5" y="12.5" width="10" height="10" rx="1.6" />
+        <rect x="12.5" y="12.5" width="10" height="10" rx="1.6" />
+      </g>
+    </svg>
+  )
 }
 
 export function SocialIcon({ id, size = 18 }: { id: string; size?: number }) {
