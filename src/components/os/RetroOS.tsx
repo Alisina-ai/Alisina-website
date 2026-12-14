@@ -47,9 +47,14 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
 
   const compact = size.w > 0 && (size.w < 720 || size.h < 460)
   const deskH = Math.max(0, size.h - TASKBAR_H)
-  /** Desktop icons fill rows left to right (right to left in RTL), at most 7 per row; narrow screens get fewer columns, same order. */
-  const MAX_ICON_COLS = 7
-  const iconCols = Math.max(1, Math.min(MAX_ICON_COLS, APP_ORDER.length, Math.floor((size.w - 16) / (compact ? 84 : 96)) || MAX_ICON_COLS))
+  /** Desktop icons: on desktop screens they stack top to bottom like a real desktop, at most 7 per column, then start a new column.
+   *  Compact (phone) screens keep rows of up to 7. */
+  const MAX_ICONS_PER_LINE = 7
+  const iconCols = Math.max(1, Math.min(MAX_ICONS_PER_LINE, APP_ORDER.length, Math.floor((size.w - 16) / (compact ? 84 : 96)) || MAX_ICONS_PER_LINE))
+  const iconRowH = deskH < 640 ? 78 : 84
+  const iconRows = Math.max(1, Math.min(MAX_ICONS_PER_LINE, APP_ORDER.length, Math.floor((deskH - 16) / iconRowH) || MAX_ICONS_PER_LINE))
+  const iconColsV = Math.ceil(APP_ORDER.length / iconRows)
+  const iconsRight = 8 + iconColsV * 96
 
   useLayoutEffect(() => {
     const el = rootRef.current
@@ -63,13 +68,13 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
     (id: AppId, offsetIndex: number): Pick<WinState, "x" | "y" | "w" | "h"> => {
       const w = Math.min(APP_SIZE[id].w, size.w - 24)
       const h = Math.min(APP_SIZE[id].h, deskH - 24)
-      // Windows open centred, below the rows of desktop icons when there is room.
-      const iconsBottom = compact ? 12 : 12 + Math.ceil(APP_ORDER.length / iconCols) * (deskH < 640 ? 78 : 84)
-      const baseX = Math.max(12, Math.min(size.w - w - 12, (compact ? 12 : Math.round((size.w - w) / 2)) + offsetIndex * 28))
-      const baseY = Math.max(12, Math.min(deskH - h - 12, iconsBottom + offsetIndex * 24))
+      // Windows open centred in the space beside the icon columns when there is room.
+      const freeLeft = size.w - iconsRight >= w + 24 ? iconsRight : 0
+      const baseX = Math.max(12, Math.min(size.w - w - 12, (compact ? 12 : freeLeft + Math.round((size.w - freeLeft - w) / 2)) + offsetIndex * 28))
+      const baseY = Math.max(12, Math.min(deskH - h - 12, (compact ? 12 : Math.round((deskH - h) / 2)) + offsetIndex * 24))
       return { x: dir === "rtl" ? size.w - w - baseX : baseX, y: baseY, w, h }
     },
-    [size.w, deskH, dir, compact, iconCols],
+    [size.w, deskH, dir, compact, iconsRight],
   )
 
   const open = useCallback(
@@ -156,8 +161,12 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
       {/* Desktop icons */}
       <nav
         aria-label="Desktop"
-        className={`absolute start-0 top-0 z-[1] grid p-2 ${compact ? "w-full gap-1" : "gap-x-1 gap-y-1"}`}
-        style={{ gridTemplateColumns: `repeat(${iconCols}, ${compact ? "minmax(0, 1fr)" : "92px"})` }}
+        className={`absolute start-0 top-0 z-[1] grid p-2 ${compact ? "w-full gap-1" : "grid-flow-col gap-x-1 gap-y-0"}`}
+        style={
+          compact
+            ? { gridTemplateColumns: `repeat(${iconCols}, minmax(0, 1fr))` }
+            : { gridTemplateRows: `repeat(${iconRows}, ${iconRowH}px)`, gridAutoColumns: "92px" }
+        }
       >
         {APP_ORDER.map((id) => (
           <div key={id} className="relative flex w-full justify-center">
@@ -177,9 +186,9 @@ export default function RetroOS({ variant, onExit, onOpen3D }: Props) {
       </nav>
 
       {hintVisible && !compact && (
-        <div className="bob pointer-events-none absolute start-[18px] z-[5000] whitespace-nowrap" style={{ top: 14 + Math.ceil(APP_ORDER.length / iconCols) * (deskH < 640 ? 78 : 84) }}>
+        <div className="bob pointer-events-none absolute z-[5000] whitespace-nowrap" style={{ top: 22, insetInlineStart: iconsRight + 4 }}>
           <span className="relative block border-2 border-[#15121f] bg-[#ffcf3d] px-2 py-1 font-pixel text-xl text-[#15121f] shadow-[3px_3px_0_#15121f]">
-            ↑ {t.os.startHere}
+            {dir === "rtl" ? "→" : "←"} {t.os.startHere}
           </span>
         </div>
       )}
